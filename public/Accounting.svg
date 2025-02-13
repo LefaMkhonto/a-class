@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg width="100%" height="100%" viewBox="0 0 3508 3508" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:1.5;">
+    <g transform="matrix(1.18319,0,0,1.19972,-913.963,-153.309)">
+        <path d="M2564.04,813.426L2928.72,1167.2L2928.72,2801L1212.91,2793.47L1208.57,813.426L2564.04,813.426Z" style="fill:none;stroke:black;stroke-width:87.43px;"/>
+    </g>
+    <g transform="matrix(1.1524,0,0,1.19774,-683.57,-328.717)">
+        <path d="M2564.04,813.426L2928.72,1167.2L2928.72,2801L1212.91,2793.47L1208.57,813.426L2564.04,813.426Z" style="fill:white;stroke:black;stroke-width:88.63px;"/>
+    </g>
+    <g transform="matrix(1.1524,0,0,1.19774,-504.028,-494.22)">
+        <path d="M2564.04,813.426L2928.72,1167.2L2928.72,2801L1212.91,2793.47L1208.57,813.426L2564.04,813.426Z" style="fill:white;stroke:black;stroke-width:88.63px;"/>
+    </g>
+    <g transform="matrix(1.05052,0,0,1.05052,-103.676,-2.07679)">
+        <path d="M1190.51,1815.75L1322.9,1724.41L1326.33,2107.24" style="fill:none;stroke:black;stroke-width:99.16px;"/>
+    </g>
+    <g transform="matrix(1.05052,0,0,1.05052,-48.4754,-111.972)">
+        <circle cx="1085.2" cy="2519.44" r="52.76" style="fill:white;stroke:black;stroke-width:99.16px;"/>
+    </g>
+    <g transform="matrix(1.05052,0,0,1.05052,504.878,-499.844)">
+        <circle cx="1085.2" cy="2519.44" r="52.76" style="fill:white;stroke:black;stroke-width:99.16px;"/>
+    </g>
+    <g transform="matrix(1.05052,0,0,1.05052,889.792,-167.398)">
+        <circle cx="1085.2" cy="2519.44" r="52.76" style="fill:white;stroke:black;stroke-width:99.16px;"/>
+    </g>
+    <g transform="matrix(1.05052,0,0,1.05052,1523.69,-672.292)">
+        <circle cx="1085.2" cy="2519.44" r="52.76" style="fill:white;stroke:black;stroke-width:99.16px;"/>
+    </g>
+    <g transform="matrix(1.05052,0,0,1.05052,-48.4754,-111.972)">
+        <path d="M1085.2,2519.44L1611.94,2150.23L1978.35,2466.68L2581.76,1986.07" style="fill:none;stroke:black;stroke-width:99.16px;"/>
+    </g>
+    <g transform="matrix(2.08412,0,0,1.05052,-2508.43,-27.866)">
+        <path d="M1753.94,897.161L2460.85,897.161" style="fill:none;stroke:black;stroke-width:63.12px;"/>
+    </g>
+    <g transform="matrix(2.08412,0,0,1.05052,-2508.43,199.371)">
+        <path d="M1753.94,897.161L2460.85,897.161" style="fill:none;stroke:black;stroke-width:63.12px;"/>
+    </g>
+    <g transform="matrix(2.08412,0,0,1.05052,-2508.43,433.706)">
+        <path d="M1753.94,897.161L2460.85,897.161" style="fill:none;stroke:black;stroke-width:63.12px;"/>
+    </g>
+    <g transform="matrix(2.08412,0,0,1.05052,-2508.43,668.042)">
+        <path d="M1753.94,897.161L2460.85,897.161" style="fill:none;stroke:black;stroke-width:63.12px;"/>
+    </g>
+    <g transform="matrix(0.728498,0,0,0.728498,849.174,330.928)">
+        <circle cx="2555.62" cy="455.823" r="578.275" style="fill:white;stroke:black;stroke-width:142.99px;"/>
+    </g>
+    <g transform="matrix(0.915723,0,0,0.915723,1078.52,-698.223)">
+        <g transform="matrix(640.164,0,0,640.164,1980.85,1724.12)">
+        </g>
+        <text x="1624.92px" y="1724.12px" style="font-family:'Avenir-Book', 'Avenir';font-size:640.164px;">$</text>
+    </g>
+</svg>
