@@ -18,33 +18,33 @@ import ReviewCard from "../cards/ReviewCard";
 const customerReviews = [
   {
     id: 1,
-    name: "Alice Johnson",
+    name: "Khanyi",
     review:
-      "Absolutely love this product! It's super easy to use and exceeded my expectations.",
+      "A-Class helped me immensely during my matric year... The tutors are always ready to support you and guide in areas where you need attention",
   },
   {
     id: 2,
-    name: "Mark Peterson",
+    name: "Lefa",
     review:
-      "Good quality and fast delivery. I'll definitely recommend this to my friends.",
+      "A-class is really punctual in paying me for the lessons I tutored. It was great assisting grade 11 students with Physics.",
   },
   {
     id: 3,
-    name: "Sophie Turner",
+    name: "Parent",
     review:
-      "Great customer service and the product works as described. Very satisfied!",
+      "My daughters's math grade improved significantly because you taught her the skill of breaking complex concepts into understandable pieces.",
   },
   {
     id: 4,
-    name: "James Carter",
+    name: "Tshepo",
     review:
-      "The product was decent, but the packaging could be improved. Overall, not bad.",
+      "I was able to make it into my dream university and degree, because of the tutors at A-class",
   },
   {
     id: 5,
-    name: "Emma Roberts",
+    name: "Neo",
     review:
-      "I had a great experience shopping here. Will definitely be back for more!",
+      "As an engineering student I enjoyed tutoring maths, being able tp help students and also have extra income.",
   },
 ];
 
@@ -75,8 +75,15 @@ export default function ReviewCarousal() {
 
   return (
     <div className="m-4 flex flex-col items-center justify-center space-y-2 py-6">
+      <h1 className="text-4xl text-justify font-bold text-black">
+        Some
+        <span className="text-green-900 font-serif font-bold text-2xl">
+          {" "}
+          Reviews
+        </span>
+      </h1>
       <Carousel
-        className="md:max-w-[600px] sm:max-w-[500px] max-w-[300px] h-auto sm:h-auto relative items-center"
+        className="md:max-w-[600px] sm:max-w-[500px] ms:max-w-[400px] max-w-[300px] h-auto sm:h-auto relative items-center justify-center"
         opts={{ loop: true }}
         setApi={setEmbla}
         plugins={[Autoplay({ delay: 4000, stopOnInteraction: true })]}
@@ -84,8 +91,8 @@ export default function ReviewCarousal() {
         <CarouselContent>
           {customerReviews.map((record: any) => createCard(record))}
         </CarouselContent>
-        <CarouselPrevious className="hidden carousal:flex" />
-        <CarouselNext className="hidden carousal:flex" />
+        <CarouselPrevious className="hidden " />
+        <CarouselNext className="hidden " />
       </Carousel>
       <div className="flex space-x-2 my-4 sm:mt-6">
         {customerReviews.map((_, index) => (

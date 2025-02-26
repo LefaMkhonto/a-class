@@ -61,6 +61,13 @@ export default {
         mono: ["var(--font-geist-mono)", "monospace"],
         serif: ["var(--font-playfair-display)", "serif"],
       },
+      screens: {
+        xs: "377px",
+        ms: "500px",
+        mlg: "700px",
+        mxlg: "1700px",
+        hxlg: "1900px",
+      },
     },
   },
   plugins: [require("tailwindcss-animate")],

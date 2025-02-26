@@ -9,7 +9,7 @@ interface CarousalProps {
 
 export default function WhyAClassCard(props: CarousalProps) {
   return (
-    <div className="flex p-4 sm:flex-row flex-col md:max-w-[600px] sm:max-w-[500px] max-w-[300px] h-auto sm:h-auto rounded-md m-4 justify-between items-center">
+    <div className="flex p-4 sm:flex-row flex-col lg:max-w-[800px] md:max-w-[600px] ms:max-w-[400px] sm:max-w-[500px] max-w-[300px] h-auto sm:h-auto rounded-md m-4 justify-between md:gap-4 items-center">
       <div className=" flex flex-col justify-items-center items-center">
         <Image
           src={props.url}

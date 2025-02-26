@@ -17,7 +17,7 @@ import WhyAClassCard from "../cards/WhyAClassCard";
 const cardContent = [
   {
     id: 1,
-    image: "/Flexible schedule.svg",
+    image: "/Flexible schedule.jpg",
     title: "Flexible schedule",
     content:
       "Flexible tutoring tailored to your schedule and needs. Choose the number of lessons and get help exactly when you need it!",
@@ -25,7 +25,7 @@ const cardContent = [
   },
   {
     id: 2,
-    image: "/StudentsToStudents.svg",
+    image: "/StudentsToStudents.jpg",
     title: "Student tips",
     content:
       "Get practical tips from students who have been through the same challenges. Learn the strategies that helped our tutors achieve top marks in school!",
@@ -33,7 +33,7 @@ const cardContent = [
   },
   {
     id: 3,
-    image: "/CompetitivePricing.svg",
+    image: "/CompetitivePricing.jpg",
     title: "Competitive pricing",
     content:
       "A-Class offers the most affordable pricing, helping parents save while ensuring students succeed.",
@@ -41,7 +41,7 @@ const cardContent = [
   },
   {
     id: 4,
-    image: "/PersonalisedLessons.svg",
+    image: "/PersonalisedLessons.jpg",
     title: "Personalised lessons",
     content:
       "Get one-on-one tutoring in a comfortable environment where you can ask questions freely. Your tutor's full attention is on helping you succeed.",
@@ -81,11 +81,11 @@ export default function WhyAClassCarousal() {
 
   return (
     <div className="m-4 flex flex-col items-center justify-center space-y-2 bg-purple-200 rounded-3xl py-6">
-      <h1 className="text-4xl text-justify  text-black">
-        Why <span className="text-purple-800 font-serif text-3xl">A-Class</span>
+      <h1 className="text-4xl text-justify font-bold  text-black">
+        Why <span className="text-purple-800 text-2xl font-serif">A-Class</span>
       </h1>
       <Carousel
-        className="md:max-w-[600px] sm:max-w-[500px] max-w-[300px] h-auto sm:h-auto relative items-center"
+        className="lg:max-w-[800px] md:max-w-[600px] sm:max-w-[500px] ms:max-w-[400px] max-w-[300px] h-auto sm:h-auto relative items-center"
         opts={{ loop: true }}
         setApi={setEmbla}
         plugins={[Autoplay({ delay: 4000, stopOnInteraction: true })]}
@@ -93,8 +93,8 @@ export default function WhyAClassCarousal() {
         <CarouselContent>
           {cardContent.map((record: any) => createCard(record))}
         </CarouselContent>
-        <CarouselPrevious className="hidden carousal:flex" />
-        <CarouselNext className="hidden carousal:flex" />
+        <CarouselPrevious className="hidden " />
+        <CarouselNext className="hidden " />
       </Carousel>
       <div className="flex space-x-2 my-4 sm:mt-6">
         {cardContent.map((_, index) => (

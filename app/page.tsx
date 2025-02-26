@@ -1,5 +1,6 @@
 import Footer from "@/components/common/Footer";
 import Navbar from "@/components/common/Navbar";
+import HowItWorks from "@/components/homescreen/HowItWorks";
 import MainDiv from "@/components/homescreen/MainDiv";
 import OwnerDiv from "@/components/homescreen/OwnerDiv";
 import ReviewCarousal from "@/components/homescreen/ReviewCarousal";
@@ -13,8 +14,9 @@ export default function Home() {
       <MainDiv />
       <ScrollingIcons />
       <WhyAClassCarousal />
-      <ReviewCarousal />
+      <HowItWorks />
       <OwnerDiv />
+      <ReviewCarousal />
       <Footer />
     </div>
   );

@@ -43,14 +43,9 @@ export default function MainDiv() {
                     href="mailto:support@pagepeddle.co.za"
                     className=" hover:underline"
                   >
-                    admin@a-class.co.za
+                    b admin@a-class.co.za
                   </a>
                 </p>
-                <DialogFooter>
-                  <Button className="bg-green-900 hover:bg-green-700 text-white px-4 transition rounded-sm">
-                    Got it!
-                  </Button>
-                </DialogFooter>
               </DialogContent>
             </Dialog>
           </div>

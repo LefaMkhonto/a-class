@@ -49,7 +49,7 @@ const icons = [
 
 function createCard(record: any) {
   return (
-    <CarouselItem key={record.id} className="basis-1/2 pl-4">
+    <CarouselItem key={record.id} className="basis-1/2 pl-4 lg:basis-1/3">
       <SubjectCard title={record.title} alt={record.alt} url={record.src} />
     </CarouselItem>
   );
@@ -63,15 +63,15 @@ export default function ScrollingIcons() {
   return (
     <div className="m-4 flex flex-col items-center justify-center space-y-4">
       <Carousel
-        className="md:max-w-[600px] sm:max-w-[500px] max-w-[300px] h-auto sm:h-auto relative items-center"
+        className="lg:max-w-[800px] md:max-w-[600px] sm:max-w-[500px] ms:max-w-[400px] max-w-[300px] h-auto sm:h-auto relative items-center"
         opts={{ loop: true }}
         plugins={[plugin.current]}
       >
         <CarouselContent className="-ml-4">
           {icons.map((record: any) => createCard(record))}
         </CarouselContent>
-        <CarouselPrevious className="hidden carousal:flex" />
-        <CarouselNext className="hidden carousal:flex" />
+        <CarouselPrevious className="hidden " />
+        <CarouselNext className="hidden " />
       </Carousel>
     </div>
   );
