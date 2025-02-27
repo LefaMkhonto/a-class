@@ -49,7 +49,15 @@ const cardContent = [
   },
 ];
 
-function createCard(record: any) {
+interface CardRecord {
+  id: number;
+  image: string;
+  title: string;
+  content: string;
+  alt: string;
+}
+
+function createCard(record: CardRecord) {
   return (
     <CarouselItem key={record.id}>
       <WhyAClassCard
@@ -91,7 +99,7 @@ export default function WhyAClassCarousal() {
         plugins={[Autoplay({ delay: 4000, stopOnInteraction: true })]}
       >
         <CarouselContent>
-          {cardContent.map((record: any) => createCard(record))}
+          {cardContent.map((record) => createCard(record))}
         </CarouselContent>
         <CarouselPrevious className="hidden " />
         <CarouselNext className="hidden " />

@@ -73,7 +73,15 @@ const cardBecomeTutorContent = [
   },
 ];
 
-function createGetTutorCard(record: any) {
+interface CardRecord {
+  id: number;
+  title: string;
+  description: string;
+  alt: string;
+  image: string;
+}
+
+function createGetTutorCard(record: CardRecord) {
   return (
     <HowToCard
       key={record.id}
@@ -86,7 +94,7 @@ function createGetTutorCard(record: any) {
   );
 }
 
-function createBecomeTutorCard(record: any) {
+function createBecomeTutorCard(record: CardRecord) {
   return (
     <HowToCard
       key={record.id}
@@ -120,9 +128,7 @@ export default function MainDiv() {
               Need a Tutor?
             </h1>
             <div className="flex flex-col gap-y-4 md:gap-1 bg-white w-full ">
-              {getTutorCardContent.map((record: any) =>
-                createGetTutorCard(record)
-              )}
+              {getTutorCardContent.map((record) => createGetTutorCard(record))}
             </div>
           </div>
         </div>
@@ -133,7 +139,7 @@ export default function MainDiv() {
               Becoming a Tutor?
             </h1>
             <div className="flex flex-col gap-y-4 md:gap-1 bg-white w-full">
-              {cardBecomeTutorContent.map((record: any) =>
+              {cardBecomeTutorContent.map((record) =>
                 createBecomeTutorCard(record)
               )}
             </div>

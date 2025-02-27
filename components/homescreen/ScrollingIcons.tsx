@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { useState, useCallback } from "react";
 import {
   Carousel,
   CarouselContent,
@@ -47,7 +46,14 @@ const icons = [
   },
 ];
 
-function createCard(record: any) {
+interface CardRecord {
+  id: number;
+  src: string;
+  alt: string;
+  title: string;
+}
+
+function createCard(record: CardRecord) {
   return (
     <CarouselItem key={record.id} className="basis-1/2 pl-4 lg:basis-1/3">
       <SubjectCard title={record.title} alt={record.alt} url={record.src} />
@@ -68,7 +74,7 @@ export default function ScrollingIcons() {
         plugins={[plugin.current]}
       >
         <CarouselContent className="-ml-4">
-          {icons.map((record: any) => createCard(record))}
+          {icons.map((record) => createCard(record))}
         </CarouselContent>
         <CarouselPrevious className="hidden " />
         <CarouselNext className="hidden " />

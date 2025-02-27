@@ -1,8 +1,6 @@
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -15,7 +13,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   DropdownMenuSub,
@@ -24,7 +21,7 @@ import {
   DropdownMenuPortal,
 } from "@/components/ui/dropdown-menu";
 
-export default function Navbar(props: any) {
+export default function Navbar() {
   return (
     <div className="w-full filter ">
       <nav className="h-[100px] bg-white w-full sticky top-0 flex justify-between items-center">
@@ -58,10 +55,10 @@ export default function Navbar(props: any) {
               </p>
               <p className="mt-2 font-medium text-green-900">
                 <a
-                  href="mailto:support@pagepeddle.co.za"
+                  href="mailto:admin@a-class-tutoring.co.za"
                   className="hover:underline"
                 >
-                  admin@a-class.co.za
+                  admin@a-class-tutoring.co.za
                 </a>
               </p>
             </DialogContent>
@@ -80,8 +77,8 @@ export default function Navbar(props: any) {
                   <DropdownMenuSubContent>
                     <div>
                       <ul>
-                        <li>email: </li>
-                        <li>phone:</li>
+                        <li>email: admin@a-class-tutoring.co.za</li>
+                        <li>phone: 064 468 0641</li>
                       </ul>
                     </div>
                   </DropdownMenuSubContent>
@@ -92,19 +89,8 @@ export default function Navbar(props: any) {
                 <DropdownMenuPortal>
                   <DropdownMenuSubContent>
                     <DropdownMenuItem>Terms of use</DropdownMenuItem>
-                    <DropdownMenuItem>Cookies</DropdownMenuItem>
+                    {/* <DropdownMenuItem>Cookies</DropdownMenuItem> */}
                     <DropdownMenuItem>Privacy</DropdownMenuItem>
-                  </DropdownMenuSubContent>
-                </DropdownMenuPortal>
-              </DropdownMenuSub>
-
-              <DropdownMenuSub>
-                <DropdownMenuSubTrigger>Socials</DropdownMenuSubTrigger>
-                <DropdownMenuPortal>
-                  <DropdownMenuSubContent>
-                    <DropdownMenuItem>Instagram</DropdownMenuItem>
-                    <DropdownMenuItem>FaceBook</DropdownMenuItem>
-                    <DropdownMenuItem>Yelp</DropdownMenuItem>
                   </DropdownMenuSubContent>
                 </DropdownMenuPortal>
               </DropdownMenuSub>

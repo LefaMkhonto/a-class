@@ -1,8 +1,6 @@
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -35,7 +33,7 @@ export default function MainDiv() {
                   <DialogTitle>Interested in Lessons?</DialogTitle>
                 </DialogHeader>
                 <p className="text-gray-600 mt-2">
-                  Please email the student's Grade, Subject they wish to be
+                  Please email the student&apos;s Grade, Subject they wish to be
                   tutored in, and their preferred start date to:
                 </p>
                 <p className="mt-2 font-medium text-green-900">
@@ -43,7 +41,7 @@ export default function MainDiv() {
                     href="mailto:support@pagepeddle.co.za"
                     className=" hover:underline"
                   >
-                    b admin@a-class.co.za
+                    admin@a-class.co.za
                   </a>
                 </p>
               </DialogContent>

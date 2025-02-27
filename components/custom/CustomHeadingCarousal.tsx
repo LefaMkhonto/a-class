@@ -5,10 +5,13 @@ import {
   Carousel,
   CarouselContent,
   CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
 } from "@/components/ui/carousel";
 import Autoplay from "embla-carousel-autoplay";
+
+interface CardRecord {
+  id: number;
+  content: string;
+}
 
 const cardContent = [
   { id: 1, content: " Become " },
@@ -17,7 +20,7 @@ const cardContent = [
   { id: 4, content: " Acquire " },
 ];
 
-function createCard(record: any) {
+function createCard(record: CardRecord) {
   return (
     <CarouselItem key={record.id} className="flex items-center justify-center">
       <h1 className="text-2xl font-extrabold text-green-900 mt-1 mx-2 font-serif">
@@ -40,7 +43,7 @@ export function CustomCarousalHeading() {
       orientation="vertical"
     >
       <CarouselContent className="h-full">
-        {cardContent.map((record: any) => createCard(record))}
+        {cardContent.map((record) => createCard(record))}
       </CarouselContent>
     </Carousel>
   );

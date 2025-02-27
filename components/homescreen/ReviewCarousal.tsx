@@ -5,6 +5,7 @@ import { useState, useCallback } from "react";
 
 import {
   Carousel,
+  CarouselApi,
   CarouselContent,
   CarouselItem,
   CarouselNext,
@@ -12,7 +13,6 @@ import {
 } from "@/components/ui/carousel";
 
 import Autoplay from "embla-carousel-autoplay";
-import WhyAClassCard from "../cards/WhyAClassCard";
 import ReviewCard from "../cards/ReviewCard";
 
 const customerReviews = [
@@ -48,7 +48,13 @@ const customerReviews = [
   },
 ];
 
-function createCard(record: any) {
+interface CardRecord {
+  id: number;
+  review: string;
+  name: string;
+}
+
+function createCard(record: CardRecord) {
   return (
     <CarouselItem key={record.id}>
       <ReviewCard review={record.review} name={record.name} />
@@ -58,7 +64,7 @@ function createCard(record: any) {
 
 export default function ReviewCarousal() {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [embla, setEmbla] = useState<any>(null);
+  const [embla, setEmbla] = useState<CarouselApi | null>(null);
 
   // Callback to handle slide changes
   const onSlideChange = useCallback(() => {
@@ -89,7 +95,7 @@ export default function ReviewCarousal() {
         plugins={[Autoplay({ delay: 4000, stopOnInteraction: true })]}
       >
         <CarouselContent>
-          {customerReviews.map((record: any) => createCard(record))}
+          {customerReviews.map((record) => createCard(record))}
         </CarouselContent>
         <CarouselPrevious className="hidden " />
         <CarouselNext className="hidden " />
