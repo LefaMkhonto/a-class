@@ -50,7 +50,7 @@ export default function Footer() {
         </div>
 
         {/* General Stuff */}
-        <div>
+        {/* <div>
           <h3 className="text-lg font-semibold mb-2 text-white">
             General Stuff
           </h3>
@@ -69,7 +69,7 @@ export default function Footer() {
               </Link>
             </li>
           </ul>
-        </div>
+        </div> */}
 
         {/* Talk to Us */}
         <div>

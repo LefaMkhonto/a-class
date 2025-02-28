@@ -51,7 +51,7 @@ export default function Navbar() {
               </DialogHeader>
               <p className="text-gray-600 mt-2">
                 Please email your Name, Surname, Subject you would like to
-                tutor, Year of Study, Faculty, and Degree to:
+                tutor, Matric results, Year of Study, Faculty, and Degree to:
               </p>
               <p className="mt-2 font-medium text-green-900">
                 <a
@@ -68,8 +68,43 @@ export default function Navbar() {
               <Menu />
             </DropdownMenuTrigger>
             <DropdownMenuContent>
-              <Link href={"/becomeTutor"}></Link>
-              <DropdownMenuItem>Payment Information</DropdownMenuItem>
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger>
+                  Payment Information:
+                </DropdownMenuSubTrigger>
+                <DropdownMenuPortal>
+                  <DropdownMenuSubContent>
+                    <div>
+                      <p className="text-gray-900 mt-1">
+                        <span className="font-bold">Account Number:</span>{" "}
+                        62818983901
+                      </p>
+                      <p className="text-gray-900 mt-1">
+                        <span className="font-bold">Branch Code:</span> 250655
+                      </p>
+                      <p className="text-gray-900 mt-1">
+                        <span className="font-bold">Bank:</span> FNB/RMB
+                      </p>
+                      <p className="text-gray-900 mt-1">
+                        <span className="font-bold">Reference:</span> *The
+                        students name
+                      </p>
+                      <p className="text-gray-900 mt-1 font-bold">
+                        Please email the proof of payment to the email below:
+                      </p>
+                      <p className="mt-2 font-medium text-green-900 items-center justify-center">
+                        <a
+                          href="mailto:admin@a-class-tutoring.co.za"
+                          className=" hover:underline"
+                        >
+                          admin@a-class-tutoring.co.za
+                        </a>
+                      </p>
+                    </div>
+                  </DropdownMenuSubContent>
+                </DropdownMenuPortal>
+              </DropdownMenuSub>
+
               <DropdownMenuSeparator />
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger>Contact us:</DropdownMenuSubTrigger>

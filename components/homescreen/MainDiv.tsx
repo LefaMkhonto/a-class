@@ -33,15 +33,15 @@ export default function MainDiv() {
                   <DialogTitle>Interested in Lessons?</DialogTitle>
                 </DialogHeader>
                 <p className="text-gray-600 mt-2">
-                  Please email the student&apos;s Grade, Subject they wish to be
-                  tutored in, and their preferred start date to:
+                  Please email the student&apos;s: School, Grade, Subject they
+                  wish to be tutored in, and their preferred start date to:
                 </p>
                 <p className="mt-2 font-medium text-green-900">
                   <a
-                    href="mailto:support@pagepeddle.co.za"
+                    href="mailto:admin@a-class-tutoring.co.za"
                     className=" hover:underline"
                   >
-                    admin@a-class.co.za
+                    admin@a-class-tutoring.co.za
                   </a>
                 </p>
               </DialogContent>
