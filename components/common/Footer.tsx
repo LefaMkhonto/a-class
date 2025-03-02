@@ -38,14 +38,14 @@ export default function Footer() {
                 Terms of Service/Use
               </Link>
             </li>
-            <li>
+            {/* <li>
               <Link
                 href="/cookie-policy"
                 className="text-white hover:underline"
               >
                 Cookie Policy
               </Link>
-            </li>
+            </li> */}
           </ul>
         </div>
 
@@ -80,7 +80,7 @@ export default function Footer() {
                 href="mailto:support@pagepeddle.co.za"
                 className="text-white hover:underline"
               >
-                Email Us
+                Email Us: admin@a-class-tutoring.co.za
               </a>
             </li>
             <li>

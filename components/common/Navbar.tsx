@@ -68,7 +68,7 @@ export default function Navbar() {
               <Menu />
             </DropdownMenuTrigger>
             <DropdownMenuContent>
-              <DropdownMenuSub>
+              {/* <DropdownMenuSub>
                 <DropdownMenuSubTrigger>
                   Payment Information:
                 </DropdownMenuSubTrigger>
@@ -90,7 +90,7 @@ export default function Navbar() {
                         students name
                       </p>
                       <p className="text-gray-900 mt-1 font-bold">
-                        Please email the proof of payment to the email below:
+                        Email POP to:
                       </p>
                       <p className="mt-2 font-medium text-green-900 items-center justify-center">
                         <a
@@ -103,17 +103,17 @@ export default function Navbar() {
                     </div>
                   </DropdownMenuSubContent>
                 </DropdownMenuPortal>
-              </DropdownMenuSub>
+              </DropdownMenuSub> */}
 
-              <DropdownMenuSeparator />
+              {/* <DropdownMenuSeparator /> */}
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger>Contact us:</DropdownMenuSubTrigger>
                 <DropdownMenuPortal>
                   <DropdownMenuSubContent>
                     <div>
                       <ul>
-                        <li>email: admin@a-class-tutoring.co.za</li>
-                        <li>phone: 064 468 0641</li>
+                        <li>admin@a-class-tutoring.co.za</li>
+                        <li>064 468 0641</li>
                       </ul>
                     </div>
                   </DropdownMenuSubContent>
@@ -123,9 +123,14 @@ export default function Navbar() {
                 <DropdownMenuSubTrigger>Legal</DropdownMenuSubTrigger>
                 <DropdownMenuPortal>
                   <DropdownMenuSubContent>
-                    <DropdownMenuItem>Terms of use</DropdownMenuItem>
+                    <Link href={"terms-of-use"}>
+                      <DropdownMenuItem>Terms of use</DropdownMenuItem>
+                    </Link>
+
                     {/* <DropdownMenuItem>Cookies</DropdownMenuItem> */}
-                    <DropdownMenuItem>Privacy</DropdownMenuItem>
+                    <Link href={"privacy-policy"}>
+                      <DropdownMenuItem>Privacy</DropdownMenuItem>
+                    </Link>
                   </DropdownMenuSubContent>
                 </DropdownMenuPortal>
               </DropdownMenuSub>
