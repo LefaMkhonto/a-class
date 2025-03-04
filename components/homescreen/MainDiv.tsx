@@ -38,10 +38,10 @@ export default function MainDiv() {
                 </p>
                 <p className="mt-2 font-medium text-green-900">
                   <a
-                    href="mailto:admin@a-class-tutoring.co.za"
+                    href="mailto:aclasstut@gmail.com"
                     className=" hover:underline"
                   >
-                    admin@a-class-tutoring.co.za
+                    aclasstut@gmail.com
                   </a>
                 </p>
               </DialogContent>

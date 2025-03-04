@@ -55,10 +55,10 @@ export default function Navbar() {
               </p>
               <p className="mt-2 font-medium text-green-900">
                 <a
-                  href="mailto:admin@a-class-tutoring.co.za"
+                  href="mailto:aclasstut@gmail.com"
                   className="hover:underline"
                 >
-                  admin@a-class-tutoring.co.za
+                  aclasstut@gmail.com
                 </a>
               </p>
             </DialogContent>
@@ -94,10 +94,10 @@ export default function Navbar() {
                       </p>
                       <p className="mt-2 font-medium text-green-900 items-center justify-center">
                         <a
-                          href="mailto:admin@a-class-tutoring.co.za"
+                          href="mailto:aclasstut@gmail.com"
                           className=" hover:underline"
                         >
-                          admin@a-class-tutoring.co.za
+                          aclasstut@gmail.com
                         </a>
                       </p>
                     </div>
@@ -112,7 +112,7 @@ export default function Navbar() {
                   <DropdownMenuSubContent>
                     <div>
                       <ul>
-                        <li>admin@a-class-tutoring.co.za</li>
+                        <li>aclasstut@gmail.com</li>
                         <li>064 468 0641</li>
                       </ul>
                     </div>

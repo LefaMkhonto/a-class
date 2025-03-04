@@ -77,10 +77,10 @@ export default function Footer() {
           <ul className="space-y-2">
             <li>
               <a
-                href="mailto:support@pagepeddle.co.za"
+                href="mailto:aclasstut@gmail.com"
                 className="text-white hover:underline"
               >
-                Email Us: admin@a-class-tutoring.co.za
+                Email Us: aclasstut@gmail.com
               </a>
             </li>
             <li>
