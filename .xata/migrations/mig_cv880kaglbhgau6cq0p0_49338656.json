@@ -1,0 +1,16 @@
+{
+  "id": "mig_cv880kaglbhgau6cq0p0",
+  "parentID": "mig_cv3bpg066mqp0v06gamg",
+  "checksum": "1:49338656612ea19246f9dfaecc5ea78e8edf7d7c93e2026d1da3eeba5f5340ff",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "bool",
+          "type": "bool"
+        },
+        "table": "nextauth_users"
+      }
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "mig_cv3bnct2t0po8jv9t33g",
+  "parentID": "mig_cv3bmul2t0po8jv9t32g",
+  "checksum": "1:fa6daaed7a93a031a6865eb36d82d907194d3bdcd55df186ecbceaf347303868",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "user",
+          "type": "link",
+          "link": {
+            "table": "nextauth_users"
+          }
+        },
+        "table": "students"
+      }
+    }
+  ]
+}

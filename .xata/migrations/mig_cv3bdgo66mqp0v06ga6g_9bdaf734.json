@@ -1,0 +1,16 @@
+{
+  "id": "mig_cv3bdgo66mqp0v06ga6g",
+  "parentID": "mig_cv3bc3l2t0po8jv9t2p0",
+  "checksum": "1:9bdaf7349762bb35543960f2a373d2e82dca64b805167d29b484f66891508c08",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "state_of_study",
+          "type": "text"
+        },
+        "table": "tutors"
+      }
+    }
+  ]
+}

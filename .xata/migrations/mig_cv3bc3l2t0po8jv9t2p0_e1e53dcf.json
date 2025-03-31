@@ -1,0 +1,19 @@
+{
+  "id": "mig_cv3bc3l2t0po8jv9t2p0",
+  "parentID": "mig_cv3bba52t0po8jv9t2o0",
+  "checksum": "1:e1e53dcfbfe635c2e758b833e2715f79f1711ef497ca22947fb8440a464ecf4a",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "matric_results",
+          "type": "file",
+          "file": {
+            "defaultPublicAccess": true
+          }
+        },
+        "table": "tutors"
+      }
+    }
+  ]
+}

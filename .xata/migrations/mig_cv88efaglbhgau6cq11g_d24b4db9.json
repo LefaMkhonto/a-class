@@ -1,0 +1,12 @@
+{
+  "id": "mig_cv88efaglbhgau6cq11g",
+  "parentID": "mig_cv882pqglbhgau6cq0s0",
+  "checksum": "1:d24b4db9c9c50bcb6ffc52c2406628f4a82387cc8a73fbe6b1d1ea1109724776",
+  "operations": [
+    {
+      "addTable": {
+        "table": "passwordResetToken"
+      }
+    }
+  ]
+}

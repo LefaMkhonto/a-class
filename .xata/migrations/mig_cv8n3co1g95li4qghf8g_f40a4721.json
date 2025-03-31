@@ -1,0 +1,18 @@
+{
+  "id": "mig_cv8n3co1g95li4qghf8g",
+  "parentID": "mig_cv8n2501g95li4qghf7g",
+  "checksum": "1:f40a472191d756923c07c2fe8c1d4d0a939b6135124bdd404084d5896d3f6ed7",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "first_time",
+          "type": "bool",
+          "notNull": true,
+          "defaultValue": "false"
+        },
+        "table": "nextauth_users"
+      }
+    }
+  ]
+}

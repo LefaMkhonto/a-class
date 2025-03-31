@@ -1,0 +1,13 @@
+{
+  "id": "mig_cv3bfj866mqp0v06ga8g",
+  "parentID": "mig_cv3bfa866mqp0v06ga7g",
+  "checksum": "1:3f91d902f865cdaf44817c7fe804378ddc7e24fdf9418e3f2ce2796cc039e8bb",
+  "operations": [
+    {
+      "removeColumn": {
+        "column": "subjects",
+        "table": "tutors"
+      }
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "databaseURL": "https://LefaMkhonto-s-workspace-vsb3lq.us-east-1.xata.sh/db/amo-chueu",
+  "codegen": {
+    "output": "src/xata.ts"
+  }
+}

@@ -7,10 +7,14 @@ import ReviewCarousal from "@/components/homescreen/ReviewCarousal";
 import ScrollingIcons from "@/components/homescreen/ScrollingIcons";
 import WhyAClassCarousal from "@/components/homescreen/WhyAClassCarousal";
 
-export default function Home() {
+import { getServerSession } from "next-auth";
+import { authConfig } from "@/lib/auth";
+
+export default async function Home() {
+  const session = await getServerSession(authConfig);
   return (
     <div className=" items-center justify-items-center min-h-screen  font-[family-name:var(--font-geist-sans)]">
-      <Navbar />
+      <Navbar session={session} />
       <MainDiv />
       <ScrollingIcons />
       <WhyAClassCarousal />

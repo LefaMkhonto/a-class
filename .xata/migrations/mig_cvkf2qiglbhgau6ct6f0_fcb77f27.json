@@ -1,0 +1,18 @@
+{
+  "id": "mig_cvkf2qiglbhgau6ct6f0",
+  "parentID": "mig_cvjsjb4ld6k2hsabf9j0",
+  "checksum": "1:fcb77f275ddab633d9649e28cf675bc724002abdd10907a350b683ce8a9aa036",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "start_date",
+          "type": "datetime",
+          "notNull": true,
+          "defaultValue": "now"
+        },
+        "table": "students"
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "mig_cvhr59sld6k2hsabend0",
+  "parentID": "mig_cvcnljo1g95li4qgieug",
+  "checksum": "1:9b2444ec155edf1b4851af5e876e3c86462c937b468e6af9860fb33752dcca6b",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "phone_number",
+          "type": "int"
+        },
+        "table": "nextauth_users"
+      }
+    }
+  ]
+}

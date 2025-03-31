@@ -1,0 +1,16 @@
+{
+  "id": "mig_cv3bba52t0po8jv9t2o0",
+  "parentID": "mig_cv3bat52t0po8jv9t2l0",
+  "checksum": "1:023a44e7591886a56bd11970d8fb6e12760a8b3520516eba56663a568127cca1",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "degree",
+          "type": "text"
+        },
+        "table": "tutors"
+      }
+    }
+  ]
+}
