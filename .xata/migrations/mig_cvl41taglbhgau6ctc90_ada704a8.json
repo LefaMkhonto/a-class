@@ -1,0 +1,13 @@
+{
+  "id": "mig_cvl41taglbhgau6ctc90",
+  "parentID": "mig_cvl41gcld6k2hsabfgt0",
+  "checksum": "1:ada704a8d561599131161cf5b0ed3a73e3c9119e36aa95bbfa8b5b72e3432729",
+  "operations": [
+    {
+      "removeColumn": {
+        "column": "xatacreatedAt",
+        "table": "Schools"
+      }
+    }
+  ]
+}

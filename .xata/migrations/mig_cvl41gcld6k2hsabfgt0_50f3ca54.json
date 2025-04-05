@@ -1,0 +1,57 @@
+{
+  "id": "mig_cvl41gcld6k2hsabfgt0",
+  "parentID": "mig_cvl419aglbhgau6ctc70",
+  "checksum": "1:50f3ca5452f469d5bb6e125e33162cbf4a8ef98ec84fb63b1a1f396471dfcb5a",
+  "operations": [
+    {
+      "addTable": {
+        "table": "Schools"
+      }
+    },
+    {
+      "addColumn": {
+        "column": {
+          "name": "value",
+          "type": "text"
+        },
+        "table": "Schools"
+      }
+    },
+    {
+      "addColumn": {
+        "column": {
+          "name": "label",
+          "type": "text"
+        },
+        "table": "Schools"
+      }
+    },
+    {
+      "addColumn": {
+        "column": {
+          "name": "xatacreatedAt",
+          "type": "text"
+        },
+        "table": "Schools"
+      }
+    },
+    {
+      "addColumn": {
+        "column": {
+          "name": "xataupdatedAt",
+          "type": "text"
+        },
+        "table": "Schools"
+      }
+    },
+    {
+      "addColumn": {
+        "column": {
+          "name": "xataversion",
+          "type": "int"
+        },
+        "table": "Schools"
+      }
+    }
+  ]
+}

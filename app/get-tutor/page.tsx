@@ -12,12 +12,20 @@ export const metadata: Metadata = {
 
 const xata = getXataClient();
 export default async function Home() {
+  const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
   const session = await getServerSession(authConfig);
-
+  const res = await fetch(
+    `${baseUrl}/api/database/user/getUserByEmail?email=${session?.user?.email}`
+  );
+  const data = await res.json();
+  if (data.success != true) {
+    console.error("Error:", data.error);
+  }
+  const user = data.data;
   // if (session) return redirect("/");
   return (
     <div className="mx-4">
-      <GetTutorForm />
+      <GetTutorForm userID={user.id} />
     </div>
   );
 }

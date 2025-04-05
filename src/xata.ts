@@ -87,7 +87,6 @@ const tables = [
   {
     name: "tutors",
     columns: [
-      { name: "faculty", type: "text" },
       { name: "degree", type: "text" },
       {
         name: "matric_results",
@@ -102,15 +101,9 @@ const tables = [
         link: { table: "nextauth_users" },
         unique: true,
       },
+      { name: "varsity", type: "text" },
     ],
     revLinks: [{ column: "tutor", table: "lessons" }],
-  },
-  {
-    name: "varsity",
-    columns: [
-      { name: "value", type: "text" },
-      { name: "label", type: "text" },
-    ],
   },
   {
     name: "students",
@@ -153,6 +146,20 @@ const tables = [
       { name: "label", type: "text" },
     ],
   },
+  {
+    name: "varsity",
+    columns: [
+      { name: "value", type: "text" },
+      { name: "label", type: "text" },
+    ],
+  },
+  {
+    name: "degrees",
+    columns: [
+      { name: "value", type: "text" },
+      { name: "label", type: "text" },
+    ],
+  },
 ] as const;
 
 export type SchemaTables = typeof tables;
@@ -181,9 +188,6 @@ export type NextauthSessionsRecord = NextauthSessions & XataRecord;
 export type Tutors = InferredTypes["tutors"];
 export type TutorsRecord = Tutors & XataRecord;
 
-export type Varsity = InferredTypes["varsity"];
-export type VarsityRecord = Varsity & XataRecord;
-
 export type Students = InferredTypes["students"];
 export type StudentsRecord = Students & XataRecord;
 
@@ -196,6 +200,12 @@ export type PasswordResetTokenRecord = PasswordResetToken & XataRecord;
 export type Subjects = InferredTypes["subjects"];
 export type SubjectsRecord = Subjects & XataRecord;
 
+export type Varsity = InferredTypes["varsity"];
+export type VarsityRecord = Varsity & XataRecord;
+
+export type Degrees = InferredTypes["degrees"];
+export type DegreesRecord = Degrees & XataRecord;
+
 export type DatabaseSchema = {
   nextauth_users: NextauthUsersRecord;
   nextauth_accounts: NextauthAccountsRecord;
@@ -204,11 +214,12 @@ export type DatabaseSchema = {
   nextauth_users_sessions: NextauthUsersSessionsRecord;
   nextauth_sessions: NextauthSessionsRecord;
   tutors: TutorsRecord;
-  varsity: VarsityRecord;
   students: StudentsRecord;
   lessons: LessonsRecord;
   passwordResetToken: PasswordResetTokenRecord;
   subjects: SubjectsRecord;
+  varsity: VarsityRecord;
+  degrees: DegreesRecord;
 };
 
 const DatabaseClient = buildClient();

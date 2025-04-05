@@ -1,49 +1,33 @@
 import { z } from "zod";
 const MAX_FILE_SIZE = 5000000;
-const ACCEPTED_IMAGE_TYPES = [
-  "image/jpeg",
-  "image/jpg",
-  "image/png",
-  "image/webp",
-];
+const ACCEPTED_FILE_TYPE = "application/pdf";
 
 export const becomeTutorSchema = z.object({
-  Faculty: z
-    .string({
-      required_error: "Please select a faculty",
-    })
-    .min(1, { message: "Please select a school." }),
   Degree: z
-    .string()
-    .min(1, { message: "Please fill in a name" })
-    .max(25, { message: "Must contain a maximum of 40 characters" }),
-  Isbn: z
-    .string()
-    .refine((num) => num.length === 10 || num.length === 13, {
-      message: "ISBN must be either 10 or 13 characters long",
+    .string({
+      required_error: "Please select a degree.",
     })
-    .refine((num) => !isNaN(parseFloat(num)), {
-      message: "A number is required",
-    }),
+    .min(1, { message: "Please select a degree." }),
+  Subject: z.array(z.string()).refine((value) => value.some((item) => item), {
+    message: "You have to select at least one subject.",
+  }),
   Varsity: z
     .string({
-      required_error: "Please select a language.",
+      required_error: "Please select a varsity.",
     })
-    .min(1, { message: "Please select a school." }),
+    .min(1, { message: "Please select a varsity." }),
   MatricResults: z
     .any()
-    .refine((files) => files?.length == 1, "Image is required.")
+    .refine((files) => files?.length == 1, "A PDF file is required.")
     .refine(
       (files) => files?.[0]?.size <= MAX_FILE_SIZE,
       `Max file size is 5MB.`
     )
     .refine(
-      (files) => ACCEPTED_IMAGE_TYPES.includes(files?.[0]?.type),
-      ".jpg, .jpeg, .png and .webp files are accepted."
+      (files) => files?.[0]?.type === ACCEPTED_FILE_TYPE,
+      "Only PDF files are accepted."
     ),
-  StateOfStudy: z
-    .string({
-      required_error: "Please select a language.",
-    })
-    .min(1, { message: "Please select a school." }),
+  StateOfStudy: z.enum(["undergrad", "honours", "masters", "doctrate"], {
+    required_error: "You need to select your level of study.",
+  }),
 });

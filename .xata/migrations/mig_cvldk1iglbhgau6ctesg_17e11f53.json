@@ -1,0 +1,16 @@
+{
+  "id": "mig_cvldk1iglbhgau6ctesg",
+  "parentID": "mig_cvldjc2glbhgau6cterg",
+  "checksum": "1:17e11f53267bb3530611e00a1e7ae240b68e23767a249aa5d29c563c2568e3ec",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "value",
+          "type": "text"
+        },
+        "table": "degrees"
+      }
+    }
+  ]
+}

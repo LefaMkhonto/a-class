@@ -34,10 +34,10 @@ import { getTutorSchema } from "@/validation/get-tutor";
 import { z } from "zod";
 
 interface getTutorProps {
-  userId: string;
+  userID: string;
 }
 
-export default function GetTutorForm() {
+export default function GetTutorForm({ userID }: getTutorProps) {
   const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | undefined>("");
@@ -77,8 +77,13 @@ export default function GetTutorForm() {
   async function onSubmit(values: z.infer<typeof getTutorSchema>) {
     setError("");
     setSuccess("");
+
+    const submittedValues = {
+      ...values,
+      userID: userID,
+    };
     startTransition(async () => {
-      getTutor(values).then(async (data) => {
+      getTutor(submittedValues).then(async (data) => {
         setError(data.error);
 
         if (data.success === true) {

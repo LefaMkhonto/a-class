@@ -19,22 +19,16 @@ import {
 } from "@/components/ui/select";
 
 import { Input } from "@/components/ui/input";
-import { Textarea } from "../ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import * as React from "react";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useTransition } from "react";
 import { Check, ChevronsUpDown } from "lucide-react";
 import AlertDialogue from "@/components/common/AlertDialogue";
 import CustomeAlertDialogContent from "@/components/custom/CustomAlertDialogContent";
 import { FormError } from "../custom/customFormError";
 import { FormSuccess } from "../custom/customFormSuccess";
-
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-
-import Cropper from "react-cropper";
-import "cropperjs/dist/cropper.css";
-
 import { cn } from "@/lib/utils";
 import { Info } from "lucide-react";
 import {
@@ -49,68 +43,98 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { uploadBookSchema } from "@/validation/uploadBooks";
+import { Checkbox } from "../ui/checkbox";
+import { becomeTutorSchema } from "@/validation/become-tutor";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { z } from "zod";
+import { becomeTutor } from "@/actions/become-tutor";
 
-import { getXataClient } from "@/src/xata";
-import { authConfig } from "@/lib/auth";
-const xata = getXataClient();
-import { XataFile } from "@xata.io/client";
-import { Label } from "@radix-ui/react-dropdown-menu";
-
-import { getStatus, getBook } from "@/data/book";
-import Image from "next/image";
-
-// const imageToBase64 = require("image-to-base64");
-
-interface SellBooksFormProps {
-  userId: string;
+interface becomeTutorProps {
+  userID: string;
 }
 
-export default function SellBooksForm(props: SellBooksFormProps) {
-  const conditions = [
-    { value: "excellent", label: "Excellent" },
-    { value: "average", label: "Average" },
-    { value: "acceptable", label: "Acceptable" },
-  ];
+export default function BecomeTutorForm({ userID }: becomeTutorProps) {
+  const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
+  const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | undefined>("");
   const [success, setSuccess] = useState<string | undefined>("");
-  const [schools, setSchools] = useState<any>([]);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [base64, setBase64] = useState<string>("");
+  const [subjects, setSubjects] = useState<any>([]);
+  const [varsities, setVarsities] = useState<any>([]);
+  const [degrees, setDegrees] = useState<any>([]);
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
 
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [croppedImage, setCroppedImage] = useState<string | null>(null);
-  const [uploadedImage, setUploadedImage] = useState(false);
-  const cropperRef = useRef<HTMLImageElement>(null);
-
-  const form = useForm<z.infer<typeof uploadBookSchema>>({
+  const form = useForm<z.infer<typeof becomeTutorSchema>>({
     defaultValues: {
-      Isbn: "",
-      School: "",
-      Price: "",
-      Image1: "",
-      Condition: "",
+      Degree: "",
+      Subject: [],
+      Varsity: "",
+      MatricResults: "",
+      StateOfStudy: undefined,
     },
     mode: "onChange",
-    resolver: zodResolver(uploadBookSchema),
+    resolver: zodResolver(becomeTutorSchema),
   });
-  const fileRef = form.register("Image1", { required: true });
+  const fileRef = form.register("MatricResults", { required: true });
 
   useEffect(() => {
-    async function fetchData() {
-      try {
-        const schoolsData = await xata.db.Schools.select([
-          "value",
-          "label",
-        ]).getAll();
-        setSchools(schoolsData);
-      } catch (error) {
-        console.error("Error fetching records:", error);
-      }
-    }
-    fetchData();
+    fetchSubject();
+    fetchVarsity();
+    fetchDegree();
   }, []);
+  async function fetchSubject() {
+    try {
+      const res = await fetch(`${baseUrl}/api/database/subjects/getSubjects`);
+      const data = await res.json();
+
+      if (data.success != true) {
+        console.error("Error:", data.error);
+      }
+
+      setSubjects(data.data);
+    } catch (error) {
+      console.error("Error fetching records", error);
+    }
+  }
+  async function fetchVarsity() {
+    try {
+      const res = await fetch(`${baseUrl}/api/database/varsities/getVarsities`);
+      const data = await res.json();
+
+      if (data.success != true) {
+        console.error("Error:", data.error);
+      }
+
+      setVarsities(data.data);
+    } catch (error) {
+      console.error("Error fetching records", error);
+    }
+  }
+  async function fetchDegree() {
+    try {
+      const res = await fetch(`${baseUrl}/api/database/degrees/getDegrees`);
+      const data = await res.json();
+
+      if (data.success != true) {
+        console.error("Error:", data.error);
+      }
+
+      setDegrees(data.data);
+    } catch (error) {
+      console.error("Error fetching records", error);
+    }
+  }
+
+  const convertFileToBase64 = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = (error) => reject(error);
+    });
+  };
 
   // image management of the image uploaded
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -120,140 +144,106 @@ export default function SellBooksForm(props: SellBooksFormProps) {
     }
   };
 
-  const handleCrop = () => {
-    const cropper = cropperRef.current?.cropper;
-    if (cropper) {
-      const croppedCanvas = cropper.getCroppedCanvas({
-        width: 500, // Set desired width for the cropped image
-        height: 500, // Set desired height for the cropped image
-      });
-      setCroppedImage(croppedCanvas.toDataURL()); // Converts the cropped image to Base64
-      setUploadedImage(true);
-    }
-  };
-
-  async function onSubmit(values: z.infer<typeof uploadBookSchema>) {
+  async function onSubmit(values: z.infer<typeof becomeTutorSchema>) {
     setError("");
     setSuccess("");
-    try {
-      const user = await xata.db.nextauth_users.read(props.userId);
-      const book = await getBook(values.Isbn);
-      const uploadedBook = await xata.db.Book.filter({
-        user_id: props.userId,
-        name: book.items[0].volumeInfo.title,
-      }).getFirst();
-
-      if (uploadedBook && user?.second_hand_seller === false) {
-        setError("You cannot upload a book you've already uploaded.");
-      } else {
-        setLoading(true);
-        const status1 = await getStatus(values.Isbn);
-        const book1 = await getBook(values.Isbn);
-
-        if (status1.status === 200 && uploadedImage === true) {
-          setOpen(true);
-
-          const file = values.Image1[0];
-
-          // const base64 = await convertBase64(file);
-          const base64 = croppedImage?.split(",")[1];
-
-          const school = await xata.db.Schools.filter({
-            value: values.School,
-          }).getFirst();
-
-          // Get the label for the selected condition value
-          const conditionLabel =
-            conditions.find((condition) => condition.value === values.Condition)
-              ?.label || values.Condition; // Default to the value if not found
-
-          const record = await xata.db.Book.create({
-            name: book.items[0].volumeInfo.title,
-            isbn: parseFloat(values.Isbn),
-            school_id: school?.id,
-            price: parseFloat(values.Price),
-            sold: false,
-            user_id: props.userId,
-            picture: [XataFile.fromBase64(base64 as string)],
-            description: book.items[0].searchInfo.textSnippet,
-            authors: book.items[0].volumeInfo.authors,
-            condition: conditionLabel,
-          });
-          setLoading(false);
-        } else if (status1.status != 200) {
-          form.setError("Isbn", {
-            type: "manual",
-            message: "Book not found. Please check the ISBN and try again.",
-          });
-        } else if (uploadedImage != true) {
-          form.setError("Image1", {
-            type: "manual",
-            message: "Please crop the image to fit the required 1:1",
-          });
-        }
-      }
-    } catch (error) {
-      const status = await getStatus(values.Isbn);
-      console.error(
-        "Book not found. Please check the ISBN and try again.",
-        error
-      );
-      if (status.status != 200) {
-        form.setError("Isbn", {
-          type: "manual",
-          message: "Book not found. Please check the ISBN and try again.",
-        });
-      } else {
-        setError("Book not found. Please check the ISBN and try again."); // Need to add an icon that allows to see reason why betwen it not existing and or available on DB
+    let base64String = "";
+    if (selectedFile != null) {
+      try {
+        base64String = (await convertFileToBase64(selectedFile)).split(",")[1];
+      } finally {
+        setBase64(base64String);
       }
     }
+
+    const sumbmittedValues = {
+      ...values,
+      PDFFile: selectedFile,
+      Base64: base64String,
+      userID: userID,
+    };
+    startTransition(async () => {
+      becomeTutor(sumbmittedValues).then(async (data) => {
+        setError(data.error);
+
+        if (data.success === true) {
+          setSuccess("Successful tutoring application");
+        }
+      });
+    });
   }
 
   return (
     <Form {...form}>
       <div className="flex flex-col justify-center items-center rounded-xl p-4 md:p-6 mx-6 md:mx-12 ring-1 ring-black max-w-[800px] justify-items-center">
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <form
+          onSubmit={form.handleSubmit(onSubmit)}
+          className="space-y-6 w-full"
+        >
           <div className="w-full">
             <FormField
               control={form.control}
-              name="Isbn"
+              name="Degree"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>ISBN</FormLabel>
+                  <FormLabel>Degree</FormLabel>
                   <FormControl>
-                    <div className="flex space-x-2">
-                      {" "}
-                      <Input placeholder="ISBN" {...field} />
-                      <Popover>
-                        <PopoverTrigger>
-                          <Info color="#22c55e" />
-                        </PopoverTrigger>
-                        <PopoverContent className="ring-1 ring-black m-4">
-                          <div className="space-y-2">
-                            <h2 className="font-bold">Book not found error</h2>
-                            <div className="py-2">
-                              <p className="text-xs text-gray-700">
-                                If you have typed in the correct ISBN and you
-                                still get an error; please email us at{" "}
-                                <a
-                                  href="mailto:admin@pagepeddle.co.za"
-                                  className="hover:underline"
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <FormControl>
+                          <Button
+                            variant="outline"
+                            role="combobox"
+                            disabled={isPending}
+                            className={cn(
+                              "w-full justify-between",
+                              !field.value && "text-muted-foreground"
+                            )}
+                          >
+                            {field.value
+                              ? degrees.find(
+                                  (school: any) => school.value === field.value
+                                )?.label
+                              : "Select degree..."}
+                            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                          </Button>
+                        </FormControl>
+                      </PopoverTrigger>
+                      <PopoverContent className="max-w-[300px] carousal:max-w-[400px] sm:max-w-[500px] p-0">
+                        <Command>
+                          <CommandInput placeholder="Search degree..." />
+                          <CommandEmpty>Loading...</CommandEmpty>
+                          <ScrollArea className="h-72 rounded-md">
+                            <CommandGroup>
+                              {degrees.map((degree: any) => (
+                                <CommandItem
+                                  value={degree.label}
+                                  disabled={isPending}
+                                  key={degree.value}
+                                  onSelect={() => {
+                                    form.setValue("Degree", degree.value);
+                                  }}
                                 >
-                                  admin@pagepeddle.co.za
-                                </a>{" "}
-                                with the ISBN number and the title of the book
-                                you want to upload.
-                              </p>
-                            </div>
-                          </div>
-                        </PopoverContent>
-                      </Popover>
-                    </div>
+                                  <Check
+                                    className={cn(
+                                      "mr-2 h-4 w-4",
+                                      field.value === degree.value
+                                        ? "opacity-100"
+                                        : "opacity-0"
+                                    )}
+                                  />
+                                  {degree.label}
+                                </CommandItem>
+                              ))}
+                            </CommandGroup>
+                          </ScrollArea>
+                        </Command>
+                      </PopoverContent>
+                    </Popover>
                   </FormControl>
-
                   <FormDescription>
-                    Type in the 13 or 10 digit ISBN number found at the back of
-                    the book. No spaces or dashes.
+                    Select the degree title that best matches your completed or
+                    current studies.
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
@@ -263,7 +253,7 @@ export default function SellBooksForm(props: SellBooksFormProps) {
           <div className="w-full">
             <FormField
               control={form.control}
-              name="School"
+              name="Varsity"
               render={({ field }) => (
                 <FormItem className="flex flex-col">
                   <FormLabel>Varsity</FormLabel>
@@ -273,32 +263,34 @@ export default function SellBooksForm(props: SellBooksFormProps) {
                         <Button
                           variant="outline"
                           role="combobox"
+                          disabled={isPending}
                           className={cn(
                             "w-full justify-between",
                             !field.value && "text-muted-foreground"
                           )}
                         >
                           {field.value
-                            ? schools.find(
+                            ? varsities.find(
                                 (school: any) => school.value === field.value
                               )?.label
-                            : "Select school..."}
+                            : "Select varsity..."}
                           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                         </Button>
                       </FormControl>
                     </PopoverTrigger>
                     <PopoverContent className="max-w-[300px] carousal:max-w-[400px] sm:max-w-[500px] p-0">
                       <Command>
-                        <CommandInput placeholder="Search school..." />
-                        <CommandEmpty>No school found.</CommandEmpty>
+                        <CommandInput placeholder="Search varsity..." />
+                        <CommandEmpty>Loading...</CommandEmpty>
                         <ScrollArea className="h-72 rounded-md">
                           <CommandGroup>
-                            {schools.map((school: any) => (
+                            {varsities.map((school: any) => (
                               <CommandItem
                                 value={school.label}
+                                disabled={isPending}
                                 key={school.value}
                                 onSelect={() => {
-                                  form.setValue("School", school.value);
+                                  form.setValue("Varsity", school.value);
                                 }}
                               >
                                 <Check
@@ -319,7 +311,7 @@ export default function SellBooksForm(props: SellBooksFormProps) {
                   </Popover>
                   <FormDescription>
                     Select the tertiary institution that you are currently
-                    attending.
+                    attending or have attended.
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
@@ -329,71 +321,46 @@ export default function SellBooksForm(props: SellBooksFormProps) {
           <div className="w-full">
             <FormField
               control={form.control}
-              name="Condition"
+              name="StateOfStudy"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Condition</FormLabel>
-                  <FormControl>
-                    <div className="flex space-x-2">
-                      <Select
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                      >
-                        <SelectTrigger className="w-full">
-                          <SelectValue
-                            placeholder="Select Condition"
-                            {...field}
-                          />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="excellent">Excellent</SelectItem>
-                          <SelectItem value="average">Average</SelectItem>
-                          <SelectItem value="acceptable">Acceptable</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <Popover>
-                        <PopoverTrigger>
-                          <Info color="#22c55e" />
-                        </PopoverTrigger>
-                        <PopoverContent className="ring-1 ring-black m-4">
-                          <div className="space-y-2">
-                            <h2 className="font-bold">Book Condition Guide</h2>
-                            <div className="py-2">
-                              <h3 className="font-md text-sm">Excellent</h3>
-                              <p className="text-xs text-gray-700">
-                                Practically fresh off the bookstore shelf! No
-                                tears, no missing pages, and not a single
-                                scribble or highlighter mark. It’s the unicorn
-                                of used books.
-                              </p>
-                            </div>
-                            <div>
-                              <h3 className="font-md text-sm"> Average</h3>
-                              <p className="text-xs text-gray-700">
-                                Been through a few study sessions, but still
-                                holding strong! No major tears or missing pages,
-                                and just a sprinkle of notes or highlights here
-                                and there. Ready for another round of learning.
-                              </p>
-                            </div>
-                            <div>
-                              <h3 className="font-md text-sm">Acceptable</h3>
-                              <p className="text-xs text-gray-700">
-                                This book has seen some things—notes,
-                                highlights, and maybe a few coffee stains—but
-                                all the pages are there and readable. It’s
-                                well-loved and ready to share its wisdom with
-                                you.
-                              </p>
-                            </div>
-                          </div>
-                        </PopoverContent>
-                      </Popover>
-                    </div>
-                  </FormControl>
+                  <FormLabel>Level of Study</FormLabel>
+                  <RadioGroup
+                    onValueChange={field.onChange}
+                    defaultValue={field.value}
+                    disabled={isPending}
+                    className="flex flex-col space-y-1"
+                  >
+                    <FormItem className="flex items-center space-x-3 space-y-0">
+                      <FormControl>
+                        <RadioGroupItem value="undergrad" />
+                      </FormControl>
+                      <FormLabel className="font-normal">
+                        Undergraduate
+                      </FormLabel>
+                    </FormItem>
+                    <FormItem className="flex items-center space-x-3 space-y-0">
+                      <FormControl>
+                        <RadioGroupItem value="honours" />
+                      </FormControl>
+                      <FormLabel className="font-normal">Honours</FormLabel>
+                    </FormItem>
+                    <FormItem className="flex items-center space-x-3 space-y-0">
+                      <FormControl>
+                        <RadioGroupItem value="masters" />
+                      </FormControl>
+                      <FormLabel className="font-normal">Masters</FormLabel>
+                    </FormItem>
+                    <FormItem className="flex items-center space-x-3 space-y-0">
+                      <FormControl>
+                        <RadioGroupItem value="doctrate" />
+                      </FormControl>
+                      <FormLabel className="font-normal">PhD</FormLabel>
+                    </FormItem>
+                  </RadioGroup>
                   <FormDescription>
-                    Select the option that best describes the current condition
-                    of your book.
+                    Select the option that describes your current varsity level
+                    of study.
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
@@ -403,47 +370,51 @@ export default function SellBooksForm(props: SellBooksFormProps) {
           <div className="w-full">
             <FormField
               control={form.control}
-              name="Price"
-              render={({ field }) => (
+              name="Subject"
+              render={() => (
                 <FormItem>
-                  <FormLabel>Price</FormLabel>
-                  <FormControl>
-                    <div className=" flex space-x-2 items-center">
-                      {" "}
-                      <h1 className="text-bold text-md">R</h1>
-                      <Input placeholder="Price" {...field} />{" "}
-                      <Popover>
-                        <PopoverTrigger>
-                          <Info color="#22c55e" />
-                        </PopoverTrigger>
-                        <PopoverContent className="ring-1 ring-black m-4">
-                          <div className="space-y-2">
-                            <h2 className="font-bold">Pricing guide</h2>
-                            <div className="py-2">
-                              <h3 className="font-md text-sm">Excellent</h3>
-                              <p className="text-xs text-gray-700">
-                                Charge 80%–90% of the original price.
-                              </p>
-                            </div>
-                            <div>
-                              <h3 className="font-md text-sm"> Average</h3>
-                              <p className="text-xs text-gray-700">
-                                Charge 50%–70% of the original price.
-                              </p>
-                            </div>
-                            <div>
-                              <h3 className="font-md text-sm">Acceptable</h3>
-                              <p className="text-xs text-gray-700">
-                                Charge 30%–40% of the original price.
-                              </p>
-                            </div>
-                          </div>
-                        </PopoverContent>
-                      </Popover>
-                    </div>
-                  </FormControl>
+                  <FormLabel>Subject(s)</FormLabel>
+                  <div className="grid grid-cols-1 sm:grid-cols-2">
+                    {subjects.map((subject: any) => (
+                      <FormField
+                        key={subject.id}
+                        control={form.control}
+                        name="Subject"
+                        render={({ field }) => {
+                          return (
+                            <FormItem
+                              key={subject.id}
+                              className="flex flex-row items-start space-x-3 space-y-0"
+                            >
+                              <FormControl>
+                                <Checkbox
+                                  disabled={isPending}
+                                  checked={field.value?.includes(subject.id)}
+                                  onCheckedChange={(checked: any) => {
+                                    return checked
+                                      ? field.onChange([
+                                          ...field.value,
+                                          subject.id,
+                                        ])
+                                      : field.onChange(
+                                          field.value?.filter(
+                                            (value) => value !== subject.id
+                                          )
+                                        );
+                                  }}
+                                />
+                              </FormControl>
+                              <FormLabel className="text-sm font-normal">
+                                {subject.label}
+                              </FormLabel>
+                            </FormItem>
+                          );
+                        }}
+                      />
+                    ))}
+                  </div>
                   <FormDescription>
-                    Type in the amount you wish to charge for your book.
+                    Select the subject(s) you would like to tutor
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
@@ -453,7 +424,7 @@ export default function SellBooksForm(props: SellBooksFormProps) {
           <div className="w-full">
             <FormField
               control={form.control}
-              name="Image1"
+              name="MatricResults"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Upload Front Cover of Book</FormLabel>
@@ -461,59 +432,19 @@ export default function SellBooksForm(props: SellBooksFormProps) {
                     <Input
                       type="file"
                       {...fileRef}
-                      accept="image/*"
+                      accept="application/pdf"
                       onChange={handleFileChange}
+                      disabled={isPending}
                     />
                   </FormControl>
                   <FormDescription>
-                    Upload an image of the book&apos;s front cover. You can crop
-                    it to fit a square ratio (1:1).
+                    Upload a PDF file of your matric results
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
             />
           </div>
-          {/* Image Cropper Section */}
-          {selectedFile && (
-            <div className="w-full mt-4 justify-center">
-              <h3 className="text-lg font-bold">Crop Your Image</h3>
-              <Cropper
-                src={URL.createObjectURL(selectedFile)}
-                style={{ height: 400, width: "100%" }}
-                // Ensure the cropper maintains a 1:1 aspect ratio
-                aspectRatio={1}
-                viewMode={1}
-                guides={true}
-                background={false}
-                responsive={true}
-                autoCropArea={1}
-                checkOrientation={false}
-                ref={cropperRef}
-              />
-              <Button
-                type="button"
-                className="mt-4 bg-green-600 hover:bg-green-400 w-full"
-                onClick={handleCrop}
-              >
-                Crop Image
-              </Button>
-            </div>
-          )}
-
-          {/* Preview Cropped Image */}
-          {croppedImage && (
-            <div className="w-full mt-4">
-              <h3 className="text-lg font-bold">Preview Cropped Image</h3>
-              <Image
-                src={croppedImage}
-                alt="Cropped Preview"
-                className="rounded border p-2 justify-self-center items-center"
-                width={400}
-                height={400}
-              />
-            </div>
-          )}
           <FormError message={error} />
           <FormSuccess message={success} />
           <Button

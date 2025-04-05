@@ -1,0 +1,12 @@
+{
+  "id": "mig_cvl419aglbhgau6ctc70",
+  "parentID": "mig_cvkf2qiglbhgau6ct6f0",
+  "checksum": "1:bfcb00d662d673339411d6bdc1dcd9eed1e6d8bd5adbeb2ce4cbd35fc4246bd5",
+  "operations": [
+    {
+      "removeTable": {
+        "table": "varsity"
+      }
+    }
+  ]
+}
