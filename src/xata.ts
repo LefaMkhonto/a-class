@@ -103,7 +103,10 @@ const tables = [
       },
       { name: "varsity", type: "text" },
     ],
-    revLinks: [{ column: "tutor", table: "lessons" }],
+    revLinks: [
+      { column: "tutor", table: "classes" },
+      { column: "tutor", table: "student_lesson_membership" },
+    ],
   },
   {
     name: "students",
@@ -119,17 +122,15 @@ const tables = [
         notNull: true,
         defaultValue: "now",
       },
+      { name: "status", type: "text" },
+      {
+        name: "pay_date",
+        type: "datetime",
+        notNull: true,
+        defaultValue: "now",
+      },
     ],
-    revLinks: [{ column: "student", table: "lessons" }],
-  },
-  {
-    name: "lessons",
-    columns: [
-      { name: "number_of_lessons", type: "text" },
-      { name: "tutor", type: "link", link: { table: "tutors" } },
-      { name: "student", type: "link", link: { table: "students" } },
-      { name: "student_rating", type: "text" },
-    ],
+    revLinks: [{ column: "student", table: "student_lesson_membership" }],
   },
   {
     name: "passwordResetToken",
@@ -158,6 +159,50 @@ const tables = [
     columns: [
       { name: "value", type: "text" },
       { name: "label", type: "text" },
+    ],
+  },
+  {
+    name: "classes",
+    columns: [
+      { name: "grade", type: "int" },
+      { name: "student_ids", type: "multiple" },
+      { name: "subject", type: "text" },
+      { name: "completed_lessons", type: "int" },
+      { name: "tutor", type: "link", link: { table: "tutors" } },
+    ],
+    revLinks: [
+      { column: "classes", table: "lessons" },
+      { column: "classes", table: "student_lesson_membership" },
+    ],
+  },
+  {
+    name: "student_lesson_membership",
+    columns: [
+      { name: "student", type: "link", link: { table: "students" } },
+      { name: "tutor", type: "link", link: { table: "tutors" } },
+      { name: "number_of_lessons_booked", type: "int" },
+      { name: "number_of_lessons_comp", type: "int" },
+      { name: "amount", type: "int" },
+      {
+        name: "payment_date",
+        type: "datetime",
+        notNull: true,
+        defaultValue: "now",
+      },
+      { name: "classes", type: "link", link: { table: "classes" } },
+    ],
+    revLinks: [{ column: "student_membership", table: "lessons" }],
+  },
+  {
+    name: "lessons",
+    columns: [
+      { name: "date", type: "datetime", notNull: true, defaultValue: "now" },
+      {
+        name: "student_membership",
+        type: "link",
+        link: { table: "student_lesson_membership" },
+      },
+      { name: "classes", type: "link", link: { table: "classes" } },
     ],
   },
 ] as const;
@@ -191,9 +236,6 @@ export type TutorsRecord = Tutors & XataRecord;
 export type Students = InferredTypes["students"];
 export type StudentsRecord = Students & XataRecord;
 
-export type Lessons = InferredTypes["lessons"];
-export type LessonsRecord = Lessons & XataRecord;
-
 export type PasswordResetToken = InferredTypes["passwordResetToken"];
 export type PasswordResetTokenRecord = PasswordResetToken & XataRecord;
 
@@ -206,6 +248,17 @@ export type VarsityRecord = Varsity & XataRecord;
 export type Degrees = InferredTypes["degrees"];
 export type DegreesRecord = Degrees & XataRecord;
 
+export type Classes = InferredTypes["classes"];
+export type ClassesRecord = Classes & XataRecord;
+
+export type StudentLessonMembership =
+  InferredTypes["student_lesson_membership"];
+export type StudentLessonMembershipRecord = StudentLessonMembership &
+  XataRecord;
+
+export type Lessons = InferredTypes["lessons"];
+export type LessonsRecord = Lessons & XataRecord;
+
 export type DatabaseSchema = {
   nextauth_users: NextauthUsersRecord;
   nextauth_accounts: NextauthAccountsRecord;
@@ -215,11 +268,13 @@ export type DatabaseSchema = {
   nextauth_sessions: NextauthSessionsRecord;
   tutors: TutorsRecord;
   students: StudentsRecord;
-  lessons: LessonsRecord;
   passwordResetToken: PasswordResetTokenRecord;
   subjects: SubjectsRecord;
   varsity: VarsityRecord;
   degrees: DegreesRecord;
+  classes: ClassesRecord;
+  student_lesson_membership: StudentLessonMembershipRecord;
+  lessons: LessonsRecord;
 };
 
 const DatabaseClient = buildClient();

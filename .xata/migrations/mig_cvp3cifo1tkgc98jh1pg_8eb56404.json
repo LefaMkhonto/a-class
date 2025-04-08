@@ -1,0 +1,16 @@
+{
+  "id": "mig_cvp3cifo1tkgc98jh1pg",
+  "parentID": "mig_cvp3ccvo1tkgc98jh1og",
+  "checksum": "1:8eb56404f9320e09d05484c80c303b6b8af248de7d4434d43ad89185f8e0e0f6",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "completed_lessons",
+          "type": "int"
+        },
+        "table": "classes"
+      }
+    }
+  ]
+}

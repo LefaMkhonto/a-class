@@ -1,0 +1,16 @@
+{
+  "id": "mig_cvp3ccvo1tkgc98jh1og",
+  "parentID": "mig_cvp3bsl1cltn5mtpoe2g",
+  "checksum": "1:9e3eb39ea01c5eb354587e8760e2c605b355384041e999b1f430a383cd3e3371",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "subject",
+          "type": "text"
+        },
+        "table": "classes"
+      }
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "mig_cvp5c7l1cltn5mtpoeeg",
+  "parentID": "mig_cvp3fsfo1tkgc98jh21g",
+  "checksum": "1:3766f95d5c182ac7c763220bbed3b8e763a915efa8bd30e16627a389c6aaf96e",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "student_membership",
+          "type": "link",
+          "link": {
+            "table": "student_lesson_membership"
+          }
+        },
+        "table": "lessons"
+      }
+    }
+  ]
+}

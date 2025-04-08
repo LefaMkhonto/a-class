@@ -1,0 +1,12 @@
+{
+  "id": "mig_cvq1ervo1tkgc98jh91g",
+  "parentID": "mig_cvpqaklfchh2dtob88cg",
+  "checksum": "1:b1b4343493aa8466f652585a324d92f20802b680560c8d93a7ba253fce98c48c",
+  "operations": [
+    {
+      "addTable": {
+        "table": "received_pay"
+      }
+    }
+  ]
+}

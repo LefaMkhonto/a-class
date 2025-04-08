@@ -1,0 +1,18 @@
+{
+  "id": "mig_cvp3fsfo1tkgc98jh21g",
+  "parentID": "mig_cvp3fjfo1tkgc98jh20g",
+  "checksum": "1:9a8b4d6f3da44777a350b5f8a4058cf8785116f8a2b77cabb219fc2b862a4a6d",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "date",
+          "type": "datetime",
+          "notNull": true,
+          "defaultValue": "now"
+        },
+        "table": "lessons"
+      }
+    }
+  ]
+}

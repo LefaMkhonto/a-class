@@ -1,0 +1,16 @@
+{
+  "id": "mig_cvp3ejfo1tkgc98jh1u0",
+  "parentID": "mig_cvp3ecfo1tkgc98jh1t0",
+  "checksum": "1:6ae05b2a7e1f830677f565925494959492320916842102f8b09d6adfecd6b488",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "number_of_lessons_comp",
+          "type": "int"
+        },
+        "table": "student_lesson_membership"
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "mig_cvq1f3t1cltn5mtpokjg",
+  "parentID": "mig_cvq1ervo1tkgc98jh91g",
+  "checksum": "1:6a3fb1f87182e61d926a089f7eb2b2dd2fc1cd07b9885e862732f4656130d4da",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "date",
+          "type": "datetime",
+          "notNull": true,
+          "defaultValue": "now"
+        },
+        "table": "received_pay"
+      }
+    }
+  ]
+}

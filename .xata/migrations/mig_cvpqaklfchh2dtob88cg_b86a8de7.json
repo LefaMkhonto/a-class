@@ -1,0 +1,16 @@
+{
+  "id": "mig_cvpqaklfchh2dtob88cg",
+  "parentID": "mig_cvp5cblfchh2dtob81kg",
+  "checksum": "1:b86a8de76a8b0c30b978d9f5664b6039fd6535f2edef829e69b1be5993ecc1d1",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "status",
+          "type": "text"
+        },
+        "table": "students"
+      }
+    }
+  ]
+}
