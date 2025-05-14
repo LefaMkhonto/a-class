@@ -1,27 +1,38 @@
 "use client";
 
+import { Checkbox } from "@/components/ui/checkbox";
 import { ColumnDef } from "@tanstack/react-table";
 
 // This type is used to define the shape of our data.
 // You can use a Zod schema here if you want.
-export type Payment = {
+export type lessons = {
   id: string;
-  amount: number;
-  status: "pending" | "processing" | "success" | "failed";
-  email: string;
+  tutor_name: string;
+  subjectLable: string;
+  grade: number;
+  student_name: string;
+  lesson_date: Date;
 };
 
-export const columns: ColumnDef<Payment>[] = [
+export const lessonsColumns: ColumnDef<lessons>[] = [
   {
-    accessorKey: "status",
-    header: "Status",
+    accessorKey: "lesson_date",
+    header: "Tutor",
   },
   {
-    accessorKey: "email",
-    header: "Email",
+    accessorKey: "tutor_name",
+    header: "Tutor",
   },
   {
-    accessorKey: "amount",
-    header: "Amount",
+    accessorKey: "subjectLable",
+    header: "Subject",
+  },
+  {
+    accessorKey: "grade",
+    header: "Grade",
+  },
+  {
+    accessorKey: "student_name",
+    header: "Students",
   },
 ];

@@ -17,7 +17,6 @@ const tables = [
       { name: "tutor", type: "bool", notNull: true, defaultValue: "false" },
       { name: "admin", type: "bool", notNull: true, defaultValue: "false" },
       { name: "password", type: "text" },
-      { name: "classes", type: "bool", notNull: true, defaultValue: "false" },
       {
         name: "first_time",
         type: "bool",
@@ -26,6 +25,7 @@ const tables = [
       },
       { name: "surname", type: "text" },
       { name: "phone_number", type: "int" },
+      { name: "classes", type: "bool", defaultValue: "false" },
     ],
     revLinks: [
       { column: "user", table: "nextauth_accounts" },
@@ -102,10 +102,12 @@ const tables = [
         unique: true,
       },
       { name: "varsity", type: "text" },
+      { name: "status", type: "text" },
     ],
     revLinks: [
       { column: "tutor", table: "classes" },
       { column: "tutor", table: "student_lesson_membership" },
+      { column: "tutor", table: "payments" },
     ],
   },
   {
@@ -169,10 +171,18 @@ const tables = [
       { name: "subject", type: "text" },
       { name: "completed_lessons", type: "int" },
       { name: "tutor", type: "link", link: { table: "tutors" } },
+      { name: "paid_amount", type: "int" },
+      {
+        name: "pay_date",
+        type: "datetime",
+        notNull: true,
+        defaultValue: "now",
+      },
     ],
     revLinks: [
       { column: "classes", table: "lessons" },
       { column: "classes", table: "student_lesson_membership" },
+      { column: "classes", table: "payments" },
     ],
   },
   {
@@ -191,7 +201,10 @@ const tables = [
       },
       { name: "classes", type: "link", link: { table: "classes" } },
     ],
-    revLinks: [{ column: "student_membership", table: "lessons" }],
+    revLinks: [
+      { column: "student_membership", table: "lessons" },
+      { column: "student_memberrship", table: "recieved_pay" },
+    ],
   },
   {
     name: "lessons",
@@ -203,6 +216,25 @@ const tables = [
         link: { table: "student_lesson_membership" },
       },
       { name: "classes", type: "link", link: { table: "classes" } },
+    ],
+  },
+  {
+    name: "payments",
+    columns: [
+      { name: "amount", type: "int", notNull: true, defaultValue: "0" },
+      { name: "tutor", type: "link", link: { table: "tutors" } },
+      { name: "classes", type: "link", link: { table: "classes" } },
+    ],
+  },
+  {
+    name: "recieved_pay",
+    columns: [
+      { name: "amount", type: "int", notNull: true, defaultValue: "0" },
+      {
+        name: "student_memberrship",
+        type: "link",
+        link: { table: "student_lesson_membership" },
+      },
     ],
   },
 ] as const;
@@ -259,6 +291,12 @@ export type StudentLessonMembershipRecord = StudentLessonMembership &
 export type Lessons = InferredTypes["lessons"];
 export type LessonsRecord = Lessons & XataRecord;
 
+export type Payments = InferredTypes["payments"];
+export type PaymentsRecord = Payments & XataRecord;
+
+export type RecievedPay = InferredTypes["recieved_pay"];
+export type RecievedPayRecord = RecievedPay & XataRecord;
+
 export type DatabaseSchema = {
   nextauth_users: NextauthUsersRecord;
   nextauth_accounts: NextauthAccountsRecord;
@@ -275,6 +313,8 @@ export type DatabaseSchema = {
   classes: ClassesRecord;
   student_lesson_membership: StudentLessonMembershipRecord;
   lessons: LessonsRecord;
+  payments: PaymentsRecord;
+  recieved_pay: RecievedPayRecord;
 };
 
 const DatabaseClient = buildClient();

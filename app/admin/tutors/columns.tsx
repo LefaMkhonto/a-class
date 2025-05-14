@@ -4,28 +4,29 @@ import { ColumnDef } from "@tanstack/react-table";
 
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
+import { MoreHorizontal } from "lucide-react";
 
 // This type is used to define the shape of our data.
 // You can use a Zod schema here if you want.
-export type Students = {
+export type Tutors = {
   id: string;
-  subjects: string[];
+  subjectLabels: Array<{ id: string; label: string; color: string }>;
   status: "applying" | "awaiting payment" | "paid" | "cancelled lessons";
-  school: string;
-  student_name: string;
-};
-export type RecievedPay = {
-  id: string;
-  user_name: string;
-  email: string;
-  date: Date;
-  student_name: string;
-  tutor: string;
-  no_lessons: number;
-  amount: number;
+  varsityTitle: string;
+  degreeTitle: string;
+  tutor_name: string;
 };
 
-export const studentColumns: ColumnDef<Students>[] = [
+export const tutorColumns: ColumnDef<Tutors>[] = [
   {
     id: "select",
     header: ({ table }) => (
@@ -53,38 +54,62 @@ export const studentColumns: ColumnDef<Students>[] = [
     header: "Status",
   },
   {
-    accessorKey: "subjects",
+    accessorKey: "degreeTitle",
+    header: "Degree",
+  },
+  {
+    accessorKey: "tutor_name",
+    header: "Tutor Name",
+  },
+  {
     header: "Subject(s)",
-  },
-  {
-    accessorKey: "student_name",
-    header: "Student Name",
-  },
-];
+    id: "subjects",
+    cell: ({ row }) => {
+      const subjects = row.original;
 
-export const RecievedPayColumns: ColumnDef<RecievedPay>[] = [
-  {
-    accessorKey: "user_name",
-    header: "User Name",
+      return (
+        <div>
+          {subjects.subjectLabels.map((subject, index) => {
+            return (
+              <p key={index} className={subject.color}>
+                {subject.label}
+              </p>
+            );
+          })}
+        </div>
+      );
+    },
   },
   {
-    accessorKey: "date",
-    header: "Date",
+    accessorKey: "varsityTitle",
+    header: "Varsity",
   },
   {
-    accessorKey: "student_name",
-    header: "Student Name",
-  },
-  {
-    accessorKey: "tutor",
-    header: "Tutor",
-  },
-  {
-    accessorKey: "no_lessons",
-    header: "No. of Lessons",
-  },
-  {
-    accessorKey: "amount",
-    header: "Amount",
+    id: "actions",
+    cell: ({ row }) => {
+      const tutor = row.original;
+
+      return (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" className="h-8 w-8 p-0">
+              <span className="sr-only">Open menu</span>
+              <MoreHorizontal className="h-4 w-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+            <DropdownMenuItem
+              onClick={() => navigator.clipboard.writeText(tutor.id)}
+            >
+              Copy tutor ID
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem>View tutor profile</DropdownMenuItem>
+            <DropdownMenuItem>View tutor details</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      );
+    },
   },
 ];

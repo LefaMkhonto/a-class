@@ -29,6 +29,7 @@ export const becomeTutor = async (values: any) => {
     if (!existingTutorApplication) {
       const becomeTutor = await xata.db.tutors.create({
         degree: Degree,
+        status: "applying",
         state_of_study: StateOfStudy,
         subjects: Subject,
         varsity: Varsity,
@@ -39,10 +40,14 @@ export const becomeTutor = async (values: any) => {
         },
         user: values.userID,
       });
-    } else {
+    } else if (
+      existingTutorApplication &&
+      existingTutorApplication.status === "applying"
+    ) {
       const updateTutor = await xata.db.tutors.update(
         existingTutorApplication.id,
         {
+          status: "applying",
           degree: Degree,
           state_of_study: StateOfStudy,
           subjects: Subject,
@@ -54,6 +59,10 @@ export const becomeTutor = async (values: any) => {
           },
         }
       );
+    } else {
+      return {
+        error: "You area already a tutor",
+      };
     }
 
     return { success: true };

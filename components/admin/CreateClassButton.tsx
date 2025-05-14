@@ -1,0 +1,238 @@
+"use client";
+
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Search } from "lucide-react";
+import { cn } from "@/lib/utils";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+} from "@/components/ui/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import AlertDialogue from "@/components/common/AlertDialogue";
+import * as React from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm, SubmitHandler } from "react-hook-form";
+import { Check, ChevronsUpDown } from "lucide-react";
+import { z } from "zod";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, useTransition } from "react";
+
+import CustomAlertDialog from "../custom/CustomAlertDialogue";
+import { FormError } from "../custom/customFormError";
+import { FormSuccess } from "../custom/customFormSuccess";
+
+import { CreateClassSchema } from "@/validation/create-class";
+import { createClass } from "@/actions/create-class";
+
+interface createClassProps {
+  ID: string;
+}
+
+export default function CreateClassButton({ ID }: createClassProps) {
+  const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
+  const [isPending, startTransition] = useTransition();
+  const [loading, setLoading] = useState(true);
+  const [open, setOpen] = useState(false);
+  const [subjects, setsubjects] = useState<any>([]);
+  const [error, setError] = useState<string | undefined>("");
+  const [success, setSuccess] = useState<string | undefined>("");
+
+  const form = useForm<z.infer<typeof CreateClassSchema>>({
+    defaultValues: {
+      Grade: "",
+      Subject: "",
+    },
+    resolver: zodResolver(CreateClassSchema),
+  });
+
+  // Fetching tutors from database
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const subjectRes = await fetch(
+          `${baseUrl}/api/database/subjects/getSubjects`
+        );
+        const subjectData = await subjectRes.json();
+
+        if (subjectData.success !== true) {
+          console.error("Error:", subjectData.error);
+        }
+        setsubjects(subjectData.data);
+      } catch (error) {
+        console.error("Error fetching records:", error);
+      }
+    }
+    fetchData();
+  }, []);
+
+  const router = useRouter();
+
+  async function onSubmit(values: z.infer<typeof CreateClassSchema>) {
+    console.log("submit button clicked");
+    setLoading(true);
+    const submittedValues = {
+      ...values,
+      ID: ID,
+    };
+    startTransition(async () => {
+      createClass(submittedValues).then(async (data) => {
+        setError(data.error);
+
+        if (data.success === true) {
+          setSuccess("Successfully created a class");
+          setLoading(false);
+        }
+
+        setLoading(false);
+      });
+    });
+  }
+
+  const openDialog = () => {
+    setLoading(false);
+    setOpen(true);
+  };
+
+  const closeDialog = () => {
+    if (!loading) {
+      setOpen(false);
+      setLoading(true);
+    }
+  };
+
+  return (
+    <div>
+      <div
+        className="flex cursor-pointer !important items-center ring-1 ring-black space-x-3 sm:space-x-4 rounded-sm p-2 px-4 my-2"
+        onClick={openDialog}
+      >
+        <p className="text-slate-400 text-sm">Create Class </p>
+      </div>
+      <div className="flex">
+        <CustomAlertDialog open={open} onClose={closeDialog} loading={loading}>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)}>
+              <div className="w-full">
+                <FormField
+                  control={form.control}
+                  name="Grade"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Grade</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          placeholder="Enter grade"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="Subject"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Select Subject</FormLabel>
+                      <FormControl>
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <FormControl>
+                              <Button
+                                variant="outline"
+                                role="combobox"
+                                disabled={isPending}
+                                className={cn(
+                                  "w-full justify-between",
+                                  !field.value && "text-muted-foreground"
+                                )}
+                              >
+                                {field.value
+                                  ? subjects.find(
+                                      (subject: any) =>
+                                        subject.id === field.value
+                                    )?.label
+                                  : "Select Subject..."}
+                                <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                              </Button>
+                            </FormControl>
+                          </PopoverTrigger>
+                          <PopoverContent className="max-w-[300px] carousal:max-w-[400px] sm:max-w-[500px] p-0">
+                            <Command>
+                              <CommandInput placeholder="Search class..." />
+                              <CommandEmpty>Loading...</CommandEmpty>
+                              <ScrollArea className="h-72 rounded-md">
+                                <CommandGroup>
+                                  {subjects.map((subject: any) => (
+                                    <CommandItem
+                                      value={subject.label}
+                                      disabled={isPending}
+                                      key={subject.id}
+                                      onSelect={() => {
+                                        form.setValue("Subject", subject.id);
+                                      }}
+                                    >
+                                      <Check
+                                        className={cn(
+                                          "mr-2 h-4 w-4",
+                                          field.value === subject.id
+                                            ? "opacity-100"
+                                            : "opacity-0"
+                                        )}
+                                      />
+                                      {subject.label}
+                                    </CommandItem>
+                                  ))}
+                                </CommandGroup>
+                              </ScrollArea>
+                            </Command>
+                          </PopoverContent>
+                        </Popover>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormError message={error} />
+                <FormSuccess message={success} />
+                <button
+                  type="submit"
+                  className="rounded-sm bg-green-600 hover:bg-green-400 w-full p-2 mt-2 text-white"
+                >
+                  Create Class
+                </button>
+              </div>
+            </form>
+          </Form>
+          <button
+            onClick={closeDialog}
+            className="w-full ring-1 ring-green-600 text-black rounded-sm hover:bg-green-50 p-2 mt-2"
+            disabled={isPending}
+          >
+            Close
+          </button>
+        </CustomAlertDialog>
+      </div>
+    </div>
+  );
+}

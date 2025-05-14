@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Toaster } from "@/components/ui/toaster";
 import { Geist, Geist_Mono, Playwrite_VN } from "next/font/google";
 import "./globals.css";
 
@@ -33,6 +34,7 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} ${PlaywriteVn.variable} antialiased`}
       >
         {children}
+        <Toaster />
       </body>
     </html>
   );

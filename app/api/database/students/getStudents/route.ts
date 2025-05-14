@@ -14,7 +14,64 @@ export async function GET(request: Request) {
         const subjectLabels = await Promise.all(
           student.subjects?.map(async (subject: any) => {
             const subjectTitle = await xata.db.subjects.read(subject);
-            return subjectTitle?.label || null;
+            const classes = await xata.db.classes
+              .filter({
+                subject: subject,
+                grade: student.grade,
+              })
+              .getAll();
+
+            const memberships = await xata.db.student_lesson_membership
+              .filter({
+                student: student.id,
+              })
+              .getAll();
+
+            const isAssigned = await Promise.all(
+              classes.map(async (lesson: any) => {
+                const matchedStudent = Array.isArray(lesson.student_ids)
+                  ? lesson.student_ids.some(
+                      (student_id: any) => student_id === student.id
+                    )
+                  : false;
+                const membership = await xata.db.student_lesson_membership
+                  .filter({
+                    classes: lesson.id,
+                    student: student.id,
+                  })
+                  .getFirst();
+                return { matchedStudent, membership };
+              })
+            );
+
+            const filteredAssigned = isAssigned.filter(
+              (item) => item.matchedStudent
+            );
+
+            let color;
+            if (filteredAssigned.length > 0 && filteredAssigned[0].membership) {
+              if (
+                filteredAssigned[0].membership.number_of_lessons_booked !==
+                  filteredAssigned[0].membership.number_of_lessons_comp &&
+                filteredAssigned[0].membership.number_of_lessons_booked !== 0
+              ) {
+                color = "text-green-500";
+              } else {
+                color = "text-blue-500";
+              }
+            } else {
+              if (student.status === "applying") {
+                color = "text-black";
+              } else {
+                color = "text-red-500";
+              }
+            }
+
+            return {
+              id: subjectTitle?.id,
+              label: " " + subjectTitle?.label || null,
+              color: color,
+            };
           }) || []
         );
         return { ...student, subjectLabels };

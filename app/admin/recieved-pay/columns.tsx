@@ -6,7 +6,7 @@ import { ColumnDef } from "@tanstack/react-table";
 // You can use a Zod schema here if you want.
 export type RecievedPay = {
   id: string;
-  payment_date: Date;
+  date: Date;
   student_name: string;
   tutor: string;
   number_of_lessons_booked: number;
@@ -20,7 +20,7 @@ export const RecievedPayColumns: ColumnDef<RecievedPay>[] = [
     header: "Student",
   },
   {
-    accessorKey: "payment_date",
+    accessorKey: "date",
     header: "Payment Date",
   },
   {

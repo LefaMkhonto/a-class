@@ -2,10 +2,18 @@
 
 import {
   ColumnDef,
+  ColumnFiltersState,
   flexRender,
   getCoreRowModel,
+  getFilteredRowModel,
+  getPaginationRowModel,
+  getSortedRowModel,
+  SortingState,
   useReactTable,
+  VisibilityState,
 } from "@tanstack/react-table";
+
+import { Button } from "@/components/ui/button";
 
 import {
   Table,
@@ -15,6 +23,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import React, { useEffect, useTransition } from "react";
+import AddToClass from "@/components/admin/AddToClassButton";
+import { useToast } from "@/hooks/use-toast";
+import { approveStudent } from "@/actions/approve-student";
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -25,14 +37,93 @@ export function DataTable<TData, TValue>({
   columns,
   data,
 }: DataTableProps<TData, TValue>) {
+  const [isPending, startTransition] = useTransition();
+  const [rowSelection, setRowSelection] = React.useState({});
+
   const table = useReactTable({
     data,
     columns,
     getCoreRowModel: getCoreRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    onRowSelectionChange: setRowSelection,
+    state: {
+      rowSelection,
+    },
   });
+
+  useEffect(() => {
+    fetchSelectedTables();
+  }, [rowSelection]);
+
+  const { toast } = useToast();
+  async function fetchSelectedTables() {
+    try {
+      const selectedRows = table.getFilteredSelectedRowModel().rows;
+      console.log(
+        "Selected rows:",
+        selectedRows.map((row) => row.original)
+      );
+    } catch (error) {
+      console.error("Can't get the row model", error);
+    }
+  }
+
+  async function approve() {
+    const selectedRows = table.getFilteredSelectedRowModel().rows;
+    const rowData = selectedRows.map((row) => row.original);
+
+    const isApplying = rowData.some(
+      (row) => (row as { status: string }).status === "applying"
+    );
+    const student_ids = rowData.map((student) => {
+      return (student as { id: string }).id;
+    });
+
+    if (isApplying === true) {
+      startTransition(async () => {
+        approveStudent(student_ids).then(async (data) => {
+          if (data.success === true) {
+            toast({
+              description: "Accepted student application",
+            });
+          } else {
+            toast({ variant: "destructive", description: "Error occured" });
+          }
+        });
+      });
+    } else {
+      toast({
+        variant: "destructive",
+        description: "You cannot approve students you have already approved",
+      });
+    }
+  }
 
   return (
     <div className="rounded-md border">
+      {table.getFilteredSelectedRowModel().rows.length > 0 && (
+        <div className="flex space-x-2">
+          <Button variant="outline" disabled={isPending} onClick={approve}>
+            Approve
+          </Button>
+        </div>
+      )}
+      {table.getFilteredSelectedRowModel().rows.length === 1 && (
+        <div className="flex space-x-2">
+          <AddToClass
+            ID={
+              (
+                table.getFilteredSelectedRowModel().rows[0].original as {
+                  id: string;
+                }
+              ).id
+            }
+          />
+        </div>
+      )}
+
       <Table>
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (
@@ -75,6 +166,10 @@ export function DataTable<TData, TValue>({
           )}
         </TableBody>
       </Table>
+      <div className="flex-1 text-sm text-muted-foreground">
+        {table.getFilteredSelectedRowModel().rows.length} of{" "}
+        {table.getFilteredRowModel().rows.length} row(s) selected.
+      </div>
     </div>
   );
 }

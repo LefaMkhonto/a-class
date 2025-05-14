@@ -1,0 +1,19 @@
+{
+  "id": "mig_d0fgcpado80pli9qnh30",
+  "parentID": "mig_d0fg88ido80pli9qnh1g",
+  "checksum": "1:caae341b0392297151e88c5f11186abf0853bfd38c646d4c52d28236a273f38e",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "classes",
+          "type": "link",
+          "link": {
+            "table": "classes"
+          }
+        },
+        "table": "payments"
+      }
+    }
+  ]
+}
