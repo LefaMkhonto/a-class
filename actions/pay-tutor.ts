@@ -2,6 +2,7 @@
 
 import { getXataClient } from "@/src/xata";
 import { PayTutorSchema } from "@/validation/pay-tutor";
+import { reSplitAlphaNumeric } from "@tanstack/react-table";
 
 const xata = getXataClient();
 
@@ -15,9 +16,33 @@ export const payTutor = async (values: any) => {
 
   if (validatedFields.success) {
     const { Amount } = validatedFields.data;
+    const classInfo = await xata.db.classes.read(values.classID);
 
-    const payment = await xata.db.payments.create({
-      amount: Number(Amount),
+    if (!classInfo) {
+      return { error: "Class not found!" };
+    }
+
+    const { completed_lessons, subject, grade } = classInfo;
+
+    const subjectInfo = subject ? await xata.db.subjects.read(subject) : null;
+
+    if (!subjectInfo) {
+      return { error: "Subject not found!" };
+    }
+    const numericAmount = Number(Amount);
+    const numericGrade = Number(grade);
+
+    if (isNaN(numericAmount)) {
+      return { error: "Invalid amount value" };
+    }
+
+    // Ensure all required fields match PaymentsRecord and types are correct
+
+    const payments = await xata.db.payments_made.create({
+      amount: numericAmount,
+      completed_lessons: classInfo.completed_lessons,
+      subject: subjectInfo.label,
+      grade: numericGrade,
       tutor: values.ID,
     });
 

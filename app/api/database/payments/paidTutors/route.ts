@@ -10,8 +10,16 @@ const formatTime = (timestamp: number) => {
 
 export async function GET(request: Request) {
   try {
-    const paidTutors = await xata.db.payments
-      .select(["id", "amount", "tutor", "classes", "xata.createdAt"])
+    const paidTutors = await xata.db.payments_made
+      .select([
+        "id",
+        "amount",
+        "tutor",
+        "completed_lessons",
+        "subject",
+        "grade",
+        "xata.createdAt",
+      ])
       .getAll();
 
     const paidTutorsData = await Promise.all(
@@ -28,8 +36,8 @@ export async function GET(request: Request) {
           ? await xata.db.classes.read(payment.classes.id)
           : null;
 
-        const subjectTitle = classes?.subject
-          ? await xata.db.subjects.read(classes.subject)
+        const subjectTitle = payment?.subject
+          ? await xata.db.subjects.read(payment.subject)
           : null;
 
         const updatedPaymentDate = formatTime(payment.xata.createdAt);
@@ -39,9 +47,7 @@ export async function GET(request: Request) {
           updatedTutor: tutor,
           tutorInfo,
           tutor_name: tutorInfo?.name,
-          subjectLabel: subjectTitle?.label,
-          completed_lessons: classes?.completed_lessons,
-          Grade: classes?.grade,
+          subjectTitle: subjectTitle?.label,
           date: updatedPaymentDate,
         };
       })

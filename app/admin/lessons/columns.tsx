@@ -17,7 +17,7 @@ export type lessons = {
 export const lessonsColumns: ColumnDef<lessons>[] = [
   {
     accessorKey: "lesson_date",
-    header: "Tutor",
+    header: "Date",
   },
   {
     accessorKey: "tutor_name",

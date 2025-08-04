@@ -1,0 +1,18 @@
+{
+  "id": "mig_d0m2njqunsp1bris7mqg",
+  "parentID": "mig_d0m2nfqdo80pli9qp5tg",
+  "checksum": "1:a5506d76a464ae903143214555cc4927890575bea64c82c04a7db81f4c46c8bf",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "amount",
+          "type": "int",
+          "notNull": true,
+          "defaultValue": "0"
+        },
+        "table": "student_lesson_membership"
+      }
+    }
+  ]
+}

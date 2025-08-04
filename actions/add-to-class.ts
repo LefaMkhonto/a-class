@@ -22,7 +22,7 @@ export const addToClass = async (values: any) => {
 
     const existingClass = await xata.db.classes.read(Class);
     const inClass = existingClass?.student_ids?.some(
-      (student_id) => student_id === values.ID
+      (student_id: any) => student_id === values.ID
     );
 
     if (!inClass) {
@@ -46,7 +46,7 @@ export const addToClass = async (values: any) => {
       const hasSubject =
         existingStudent?.subjects && existingClass?.subject
           ? existingStudent?.subjects?.some(
-              (subject_id) => subject_id === existingClass.subject
+              (subject_id: any) => subject_id === existingClass.subject
             )
           : null;
       if (!hasSubject && existingClass?.subject) {
@@ -58,9 +58,6 @@ export const addToClass = async (values: any) => {
           subjects: updatedSubjectIds,
         });
       }
-      const updateStudent = await xata.db.students.update(values.ID, {
-        status: "awaiting payment",
-      });
     } else {
       return { error: "Student is already in the class" };
     }

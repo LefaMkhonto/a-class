@@ -28,7 +28,7 @@ export const paidTutorColumns: ColumnDef<paidTutor>[] = [
     header: "Completed Lessons",
   },
   {
-    accessorKey: "subjectLabel",
+    accessorKey: "subjectTitle",
     header: "Subject",
   },
   {

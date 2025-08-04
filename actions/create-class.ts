@@ -25,13 +25,14 @@ export const createClass = async (values: any) => {
     if (!existingClass) {
       const existingTutor = await xata.db.tutors.read(values.ID);
       const hasSubject = existingTutor?.subjects
-        ? existingTutor?.subjects?.some((subject_id) => subject_id === Subject)
+        ? existingTutor?.subjects?.some(
+            (subject_id: string) => subject_id === Subject
+          )
         : null;
       if (!hasSubject) {
         const updatedSubjectIds = [...(existingTutor?.subjects || []), Subject];
         const updateStudent = await xata.db.students.update(values.ID, {
           subjects: updatedSubjectIds,
-          status: "tutoring",
         });
       }
       const createClass = await xata.db.classes.create({

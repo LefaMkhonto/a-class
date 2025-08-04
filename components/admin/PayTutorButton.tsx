@@ -11,26 +11,10 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Search } from "lucide-react";
-import { cn } from "@/lib/utils";
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-} from "@/components/ui/command";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import AlertDialogue from "@/components/common/AlertDialogue";
+
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, SubmitHandler } from "react-hook-form";
-import { Check, ChevronsUpDown } from "lucide-react";
 import { z } from "zod";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
@@ -43,14 +27,16 @@ import { PayTutorSchema } from "@/validation/pay-tutor";
 
 interface PayTutorProps {
   ID: string;
+  classID: string;
 }
 
-export default function PayTutorButton({ ID }: PayTutorProps) {
+export default function PayTutorButton({ ID, classID }: PayTutorProps) {
   const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
   const [isPending, startTransition] = useTransition();
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
   const [tutors, setTutors] = useState<any>([]);
+  const [showSubmit, setShowSubmit] = useState(true);
   const [error, setError] = useState<string | undefined>("");
   const [success, setSuccess] = useState<string | undefined>("");
 
@@ -89,14 +75,21 @@ export default function PayTutorButton({ ID }: PayTutorProps) {
     const submittedValues = {
       ...values,
       ID: ID,
+      classID: classID,
     };
     startTransition(async () => {
+      setError("");
+      setSuccess("");
       payTutor(submittedValues).then(async (data) => {
         setError(data.error);
 
         if (data.success === true) {
           setSuccess("Successfully paid the tutor");
           setLoading(false);
+          setShowSubmit(false);
+          setTimeout(() => {
+            router.refresh();
+          }, 3000);
         }
         setLoading(false);
       });
@@ -112,6 +105,7 @@ export default function PayTutorButton({ ID }: PayTutorProps) {
     if (!loading) {
       setOpen(false);
       setLoading(true);
+      setShowSubmit(true);
     }
   };
 
@@ -150,6 +144,8 @@ export default function PayTutorButton({ ID }: PayTutorProps) {
                 <button
                   type="submit"
                   className="rounded-sm bg-green-600 hover:bg-green-400 w-full p-2 mt-2 text-white"
+                  disabled={isPending}
+                  hidden={!showSubmit}
                 >
                   Pay Tutor
                 </button>

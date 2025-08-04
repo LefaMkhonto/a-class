@@ -14,13 +14,19 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { MoreHorizontal } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 // This type is used to define the shape of our data.
 // You can use a Zod schema here if you want.
 export type Tutors = {
   id: string;
-  subjectLabels: Array<{ id: string; label: string; color: string }>;
-  status: "applying" | "awaiting payment" | "paid" | "cancelled lessons";
+  subjectLabels: Array<{
+    id: string;
+    label: string;
+    color: string;
+    grade: number | null;
+  }>;
+  status: "applying" | "tutoring";
   varsityTitle: string;
   degreeTitle: string;
   tutor_name: string;
@@ -72,7 +78,7 @@ export const tutorColumns: ColumnDef<Tutors>[] = [
           {subjects.subjectLabels.map((subject, index) => {
             return (
               <p key={index} className={subject.color}>
-                {subject.label}
+                {subject.label} - {subject.grade}
               </p>
             );
           })}
@@ -88,6 +94,7 @@ export const tutorColumns: ColumnDef<Tutors>[] = [
     id: "actions",
     cell: ({ row }) => {
       const tutor = row.original;
+      const router = useRouter();
 
       return (
         <DropdownMenu>
@@ -99,14 +106,14 @@ export const tutorColumns: ColumnDef<Tutors>[] = [
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuLabel>Actions</DropdownMenuLabel>
-            <DropdownMenuItem
-              onClick={() => navigator.clipboard.writeText(tutor.id)}
-            >
-              Copy tutor ID
-            </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>View tutor profile</DropdownMenuItem>
-            <DropdownMenuItem>View tutor details</DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => {
+                router.push(`/admin/tutors/${tutor.id}`);
+              }}
+            >
+              View tutor details
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       );

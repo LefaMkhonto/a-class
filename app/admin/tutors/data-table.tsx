@@ -122,7 +122,24 @@ export function DataTable<TData, TValue>({
           />
         </div>
       )}
-
+      <div className="flex items-center space-x-4 my-2">
+        <span className="flex items-center space-x-1">
+          <span className="w-4 h-4 rounded bg-black inline-block" />
+          <span className="text-sm">Still applying</span>
+        </span>
+        <span className="flex items-center space-x-1">
+          <span className="w-4 h-4 rounded bg-red-500 inline-block" />
+          <span className="text-sm">Approved, not assigned</span>
+        </span>
+        <span className="flex items-center space-x-1">
+          <span className="w-4 h-4 rounded bg-blue-500 inline-block" />
+          <span className="text-sm">Assigned, no students</span>
+        </span>
+        <span className="flex items-center space-x-1">
+          <span className="w-4 h-4 rounded bg-green-500 inline-block" />
+          <span className="text-sm">Assigned with students</span>
+        </span>
+      </div>
       <Table>
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (

@@ -1,0 +1,16 @@
+{
+  "id": "mig_d0ph0jaunsp1bris8g7g",
+  "parentID": "mig_d0pgvk2do80pli9qq0c0",
+  "checksum": "1:39a03a224c282356e605f1461b942eed4043d71dacf64a78190155fd5a1fd108",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "subject",
+          "type": "text"
+        },
+        "table": "recieved_pay"
+      }
+    }
+  ]
+}

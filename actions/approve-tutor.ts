@@ -15,7 +15,7 @@ export const approveTutor = async (values: any) => {
     await Promise.all(
       values.map(async (tutorId: string) => {
         await xata.db.tutors.update(tutorId, {
-          status: "awaiting class assignment",
+          applying: false, // Set applying to false
         });
       })
     );

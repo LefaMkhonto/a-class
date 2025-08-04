@@ -6,7 +6,14 @@ const xata = getXataClient();
 export async function GET(request: Request) {
   try {
     const ClassesData = await xata.db.classes
-      .select(["id", "grade", "subject", "tutor", "student_ids"])
+      .select([
+        "id",
+        "grade",
+        "subject",
+        "tutor",
+        "completed_lessons",
+        "student_ids",
+      ])
       .getAll();
 
     const updatedClasses = await Promise.all(

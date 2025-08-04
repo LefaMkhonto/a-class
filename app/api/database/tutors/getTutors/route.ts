@@ -7,9 +7,10 @@ const xata = getXataClient();
 export async function GET(request: Request) {
   try {
     const tutorData = await xata.db.tutors
-      .select(["id", "subjects", "varsity", "degree", "status", "user"])
+      .select(["id", "subjects", "varsity", "degree", "user", "applying"])
       .getAll();
 
+    let status = "enrolled";
     const updatedTutor = await Promise.all(
       tutorData?.map(async (tutor: any) => {
         const subjectLabels = await Promise.all(
@@ -25,42 +26,55 @@ export async function GET(request: Request) {
 
             const isAssigned = classes.length > 0;
 
-            let color;
+            let color: string;
             if (isAssigned) {
-              const updateTutor = await xata.db.tutors.update(tutor.id, {
-                status: "tutoring",
-              });
-              const memberships = await xata.db.student_lesson_membership
-                .filter({
-                  classes: classes[0].id,
-                  tutor: tutor.id,
-                })
-                .getAll();
+              const memberships = await Promise.all(
+                classes.map(async (cls: any) => {
+                  const allMemberships = await xata.db.student_lesson_membership
+                    .filter({
+                      classes: cls.id,
+                      tutor: tutor.id,
+                    })
+                    .getAll();
 
-              if (memberships.length > 0) {
-                // this will establish if they have a student in their class
-                color = "text-green-500";
-              } else {
-                color = "text-blue-500";
-              }
+                  if (allMemberships.length > 0) {
+                    // this will establish if they have a student in their class
+                    color = "text-green-500";
+                  } else if (allMemberships.length === 0) {
+                    color = "text-blue-500";
+                  }
+
+                  return {
+                    id: subjectTitle?.id,
+                    label: " " + subjectTitle?.label || null,
+                    color: color,
+                    grade: cls.grade,
+                  };
+                })
+              );
+
+              // Flatten the memberships array
+              return memberships.flat();
+
+              // map through each of the classes for each grade and get the membership
             } else {
-              const updateTutor = await xata.db.tutors.update(tutor.id, {
-                status: "awaiting class assignment",
-              });
-              if (tutor.status === "applying") {
+              if (tutor.applying === true) {
                 color = "text-black";
+                status = "applying";
               } else {
                 color = "text-red-500";
               }
+              return {
+                id: subjectTitle?.id,
+                label: " " + subjectTitle?.label || null,
+                color: color,
+                grade: null,
+              };
             }
-
-            return {
-              id: subjectTitle?.id,
-              label: " " + subjectTitle?.label || null,
-              color: color,
-            };
           }) || []
         );
+
+        const flatSubjectLabels = subjectLabels.flat();
         const varsityTitle = await xata.db.varsity
           .filter({
             value: tutor.varsiy,
@@ -79,7 +93,8 @@ export async function GET(request: Request) {
 
         return {
           ...tutor,
-          subjectLabels,
+          status,
+          subjectLabels: flatSubjectLabels,
           tutor_name: userInfo?.name,
           varsityTitle: varsityTitle?.label,
           degreeTitle: degreeTitle?.label,

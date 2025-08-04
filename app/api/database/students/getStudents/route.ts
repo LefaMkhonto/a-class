@@ -6,9 +6,17 @@ const xata = getXataClient();
 export async function GET(request: Request) {
   try {
     const studentsData = await xata.db.students
-      .select(["id", "subjects", "school", "student_name", "status"])
+      .select([
+        "id",
+        "subjects",
+        "school",
+        "student_name",
+        "applying",
+        "user.id",
+      ])
       .getAll();
 
+    let status = "enrolled";
     const updatedStudents = await Promise.all(
       studentsData?.map(async (student: any) => {
         const subjectLabels = await Promise.all(
@@ -49,6 +57,7 @@ export async function GET(request: Request) {
             );
 
             let color;
+
             if (filteredAssigned.length > 0 && filteredAssigned[0].membership) {
               if (
                 filteredAssigned[0].membership.number_of_lessons_booked !==
@@ -60,8 +69,9 @@ export async function GET(request: Request) {
                 color = "text-blue-500";
               }
             } else {
-              if (student.status === "applying") {
+              if (student.applying === true) {
                 color = "text-black";
+                status = "applying";
               } else {
                 color = "text-red-500";
               }
@@ -74,7 +84,7 @@ export async function GET(request: Request) {
             };
           }) || []
         );
-        return { ...student, subjectLabels };
+        return { ...student, subjectLabels, status };
       })
     );
 

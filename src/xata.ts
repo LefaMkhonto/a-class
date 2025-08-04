@@ -34,6 +34,8 @@ const tables = [
       { column: "user", table: "nextauth_sessions" },
       { column: "user", table: "tutors" },
       { column: "user", table: "students" },
+      { column: "parent", table: "recieved_pay" },
+      { column: "parent", table: "lessons" },
     ],
   },
   {
@@ -102,12 +104,13 @@ const tables = [
         unique: true,
       },
       { name: "varsity", type: "text" },
-      { name: "status", type: "text" },
+      { name: "applying", type: "bool", notNull: true, defaultValue: "true" },
     ],
     revLinks: [
-      { column: "tutor", table: "classes" },
       { column: "tutor", table: "student_lesson_membership" },
-      { column: "tutor", table: "payments" },
+      { column: "tutor", table: "classes" },
+      { column: "tutor", table: "payments_made" },
+      { column: "tutor", table: "lessons" },
     ],
   },
   {
@@ -124,13 +127,13 @@ const tables = [
         notNull: true,
         defaultValue: "now",
       },
-      { name: "status", type: "text" },
       {
         name: "pay_date",
         type: "datetime",
         notNull: true,
         defaultValue: "now",
       },
+      { name: "applying", type: "bool", notNull: true, defaultValue: "true" },
     ],
     revLinks: [{ column: "student", table: "student_lesson_membership" }],
   },
@@ -169,72 +172,82 @@ const tables = [
       { name: "grade", type: "int" },
       { name: "student_ids", type: "multiple" },
       { name: "subject", type: "text" },
-      { name: "completed_lessons", type: "int" },
-      { name: "tutor", type: "link", link: { table: "tutors" } },
-      { name: "paid_amount", type: "int" },
       {
         name: "pay_date",
         type: "datetime",
         notNull: true,
         defaultValue: "now",
       },
+      { name: "tutor", type: "link", link: { table: "tutors" } },
+      {
+        name: "completed_lessons",
+        type: "int",
+        notNull: true,
+        defaultValue: "0",
+      },
     ],
-    revLinks: [
-      { column: "classes", table: "lessons" },
-      { column: "classes", table: "student_lesson_membership" },
-      { column: "classes", table: "payments" },
-    ],
+    revLinks: [{ column: "classes", table: "student_lesson_membership" }],
   },
   {
     name: "student_lesson_membership",
     columns: [
       { name: "student", type: "link", link: { table: "students" } },
       { name: "tutor", type: "link", link: { table: "tutors" } },
-      { name: "number_of_lessons_booked", type: "int" },
-      { name: "number_of_lessons_comp", type: "int" },
-      { name: "amount", type: "int" },
-      {
-        name: "payment_date",
-        type: "datetime",
-        notNull: true,
-        defaultValue: "now",
-      },
       { name: "classes", type: "link", link: { table: "classes" } },
-    ],
-    revLinks: [
-      { column: "student_membership", table: "lessons" },
-      { column: "student_memberrship", table: "recieved_pay" },
+      {
+        name: "number_of_lessons_booked",
+        type: "int",
+        notNull: true,
+        defaultValue: "0",
+      },
+      {
+        name: "number_of_lessons_comp",
+        type: "int",
+        notNull: true,
+        defaultValue: "0",
+      },
     ],
   },
   {
     name: "lessons",
     columns: [
-      { name: "date", type: "datetime", notNull: true, defaultValue: "now" },
-      {
-        name: "student_membership",
-        type: "link",
-        link: { table: "student_lesson_membership" },
-      },
-      { name: "classes", type: "link", link: { table: "classes" } },
-    ],
-  },
-  {
-    name: "payments",
-    columns: [
-      { name: "amount", type: "int", notNull: true, defaultValue: "0" },
+      { name: "subject", type: "text" },
+      { name: "student_name", type: "text" },
+      { name: "grade", type: "int", notNull: true, defaultValue: "0" },
+      { name: "tutor_name", type: "text" },
+      { name: "parent", type: "link", link: { table: "nextauth_users" } },
       { name: "tutor", type: "link", link: { table: "tutors" } },
-      { name: "classes", type: "link", link: { table: "classes" } },
     ],
   },
   {
     name: "recieved_pay",
     columns: [
       { name: "amount", type: "int", notNull: true, defaultValue: "0" },
+      { name: "parent", type: "link", link: { table: "nextauth_users" } },
+      { name: "subject", type: "text" },
+      { name: "grade", type: "int", notNull: true, defaultValue: "0" },
+      { name: "student_name", type: "text" },
       {
-        name: "student_memberrship",
-        type: "link",
-        link: { table: "student_lesson_membership" },
+        name: "number_of_lessons_booked",
+        type: "int",
+        notNull: true,
+        defaultValue: "0",
       },
+    ],
+  },
+  {
+    name: "payments_made",
+    columns: [
+      { name: "amount", type: "int", notNull: true, defaultValue: "0" },
+      {
+        name: "completed_lessons",
+        type: "int",
+        notNull: true,
+        defaultValue: "0",
+      },
+      { name: "subject", type: "text" },
+      { name: "grade", type: "int", notNull: true, defaultValue: "11" },
+      { name: "tutor", type: "link", link: { table: "tutors" } },
     ],
   },
 ] as const;
@@ -291,11 +304,11 @@ export type StudentLessonMembershipRecord = StudentLessonMembership &
 export type Lessons = InferredTypes["lessons"];
 export type LessonsRecord = Lessons & XataRecord;
 
-export type Payments = InferredTypes["payments"];
-export type PaymentsRecord = Payments & XataRecord;
-
 export type RecievedPay = InferredTypes["recieved_pay"];
 export type RecievedPayRecord = RecievedPay & XataRecord;
+
+export type PaymentsMade = InferredTypes["payments_made"];
+export type PaymentsMadeRecord = PaymentsMade & XataRecord;
 
 export type DatabaseSchema = {
   nextauth_users: NextauthUsersRecord;
@@ -313,8 +326,8 @@ export type DatabaseSchema = {
   classes: ClassesRecord;
   student_lesson_membership: StudentLessonMembershipRecord;
   lessons: LessonsRecord;
-  payments: PaymentsRecord;
   recieved_pay: RecievedPayRecord;
+  payments_made: PaymentsMadeRecord;
 };
 
 const DatabaseClient = buildClient();

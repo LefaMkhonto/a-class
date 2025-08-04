@@ -1,0 +1,13 @@
+{
+  "id": "mig_d0pcpuido80pli9qpve0",
+  "parentID": "mig_d0ojciado80pli9qpm7g",
+  "checksum": "1:400f27ee96e51cf480cad6f5062e0f3d50278ed56d7e6de7ddfbe4e9d6c148f7",
+  "operations": [
+    {
+      "removeColumn": {
+        "column": "paid_amount",
+        "table": "classes"
+      }
+    }
+  ]
+}

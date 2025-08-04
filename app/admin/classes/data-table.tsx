@@ -25,8 +25,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { deleteClass } from "@/actions/delete-class";
-import CreateClassButton from "@/components/admin/CreateClassButton";
 import PayTutorButton from "@/components/admin/PayTutorButton";
+import RemoveStudentsButton from "@/components/admin/RemoveStudentsButton";
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -85,7 +85,7 @@ export function DataTable<TData, TValue>({
             description: "Successfully deleted the class(s)",
           });
         } else {
-          toast({ variant: "destructive", description: "Error occured" });
+          toast({ variant: "destructive", description: String(data.error) });
         }
       });
     });
@@ -110,10 +110,39 @@ export function DataTable<TData, TValue>({
                 }
               ).tutor_id
             }
+            classID={
+              (
+                table.getFilteredSelectedRowModel().rows[0].original as {
+                  id: string;
+                }
+              ).id
+            }
           />
         </div>
       )}
-
+      {table.getFilteredSelectedRowModel().rows.length === 1 && (
+        <div className="flex space-x-2">
+          <RemoveStudentsButton
+            classID={
+              (
+                table.getFilteredSelectedRowModel().rows[0].original as {
+                  id: string;
+                }
+              ).id
+            }
+          />
+        </div>
+      )}
+      <div className="flex items-center space-x-4 my-2">
+        <span className="flex items-center space-x-1">
+          <span className="w-4 h-4 rounded bg-red-500 inline-block" />
+          <span className="text-sm">No lessons booked</span>
+        </span>
+        <span className="flex items-center space-x-1">
+          <span className="w-4 h-4 rounded bg-green-500 inline-block" />
+          <span className="text-sm">Booked lessons</span>
+        </span>
+      </div>
       <Table>
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (

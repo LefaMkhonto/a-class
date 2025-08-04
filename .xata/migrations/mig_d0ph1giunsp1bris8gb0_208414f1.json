@@ -1,0 +1,16 @@
+{
+  "id": "mig_d0ph1giunsp1bris8gb0",
+  "parentID": "mig_d0ph1dido80pli9qq0e0",
+  "checksum": "1:208414f17c1530bd0f7dd202e144cae2368f33a5bdd7b5d4f15fa38a7f3eafab",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "student_name",
+          "type": "text"
+        },
+        "table": "recieved_pay"
+      }
+    }
+  ]
+}

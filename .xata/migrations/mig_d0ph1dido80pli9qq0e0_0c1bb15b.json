@@ -1,0 +1,18 @@
+{
+  "id": "mig_d0ph1dido80pli9qq0e0",
+  "parentID": "mig_d0ph0jaunsp1bris8g7g",
+  "checksum": "1:0c1bb15bc4cd7b33290fc5cee62d09fd19ef32da79cff0b574b5a88fd055bfb1",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "grade",
+          "type": "int",
+          "notNull": true,
+          "defaultValue": "0"
+        },
+        "table": "recieved_pay"
+      }
+    }
+  ]
+}

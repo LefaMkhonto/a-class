@@ -10,68 +10,29 @@ const formatTime = (timestamp: number) => {
 
 export async function GET(request: Request) {
   try {
-    const membershipData = await xata.db.student_lesson_membership
+    const recievedPay = await xata.db.recieved_pay
       .select([
         "id",
-        "number_of_lessons_comp",
-        "number_of_lessons_booked",
-        "payment_date",
-        "student",
-        "tutor",
         "amount",
-        "classes",
+        "subject",
+        "grade",
+        "student_name",
+        "number_of_lessons_booked",
+        "xata.createdAt",
       ])
-      .getAll();
-
-    const recievedPay = await xata.db.recieved_pay
-      .select(["id", "amount", "student_memberrship", "xata.createdAt"])
       .getAll();
 
     const updatedReceivedPay = await Promise.all(
       recievedPay?.map(async (payment: any) => {
-        const membership = payment.student_memberrship?.id
-          ? await xata.db.student_lesson_membership.read(
-              payment.student_memberrship.id
-            )
-          : null;
-
-        const student = membership?.student?.id
-          ? await xata.db.students.read(membership.student.id)
-          : null;
-
-        const studentInfo = student?.user?.id
-          ? await xata.db.nextauth_users.read(student.user.id)
-          : null;
-
-        const tutor = membership?.tutor?.id
-          ? await xata.db.tutors.read(membership.tutor.id)
-          : null;
-
-        const tutorInfo = tutor?.user?.id
-          ? await xata.db.nextauth_users.read(tutor.user.id)
-          : null;
-
-        const classes = membership?.classes?.id
-          ? await xata.db.classes.read(membership.classes.id)
-          : null;
-
-        const subjectTitle = classes?.subject
-          ? await xata.db.subjects.read(classes.subject)
+        const subject = payment?.subject
+          ? await xata.db.subjects.read(payment.subject)
           : null;
 
         const updatedPaymentDate = formatTime(payment.xata.createdAt);
 
         return {
           ...payment,
-          membership,
-          updatedStudent: student,
-          updatedTutor: tutor,
-          tutorInfo,
-          studentInfo,
-          tutor_name: tutorInfo?.name,
-          student_name: studentInfo?.name,
-          updatedClasses: classes,
-          subject: subjectTitle?.label,
+          subjectLable: subject?.label,
           date: updatedPaymentDate,
         };
       })

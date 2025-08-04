@@ -23,7 +23,7 @@ export const approveStudent = async (values: any) => {
     await Promise.all(
       values.map(async (studentId: string) => {
         await xata.db.students.update(studentId, {
-          status: "awaiting class assignment",
+          applying: false,
         });
       })
     );

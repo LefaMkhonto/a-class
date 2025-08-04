@@ -8,7 +8,7 @@ export type RecievedPay = {
   id: string;
   date: Date;
   student_name: string;
-  tutor: string;
+  grade: number;
   number_of_lessons_booked: number;
   subject: string;
   amount: number;
@@ -24,19 +24,19 @@ export const RecievedPayColumns: ColumnDef<RecievedPay>[] = [
     header: "Payment Date",
   },
   {
-    accessorKey: "tutor_name",
-    header: "Tutor",
-  },
-  {
     accessorKey: "number_of_lessons_booked",
     header: "No. of Lessons",
   },
   {
-    accessorKey: "subject",
+    accessorKey: "subjectLable",
     header: "Subject",
   },
   {
     accessorKey: "amount",
     header: "Amount",
+  },
+  {
+    accessorKey: "grade",
+    header: "Grade",
   },
 ];

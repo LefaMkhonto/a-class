@@ -1,0 +1,18 @@
+{
+  "id": "mig_d10s9jar9e9qaqkp4t40",
+  "parentID": "mig_d10s9car9e9qaqkp4t30",
+  "checksum": "1:263c3cec80f307d40950a940f1b30115123a55ec6b35c6425bb34936a1af9717",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "applying",
+          "type": "bool",
+          "notNull": true,
+          "defaultValue": "true"
+        },
+        "table": "students"
+      }
+    }
+  ]
+}

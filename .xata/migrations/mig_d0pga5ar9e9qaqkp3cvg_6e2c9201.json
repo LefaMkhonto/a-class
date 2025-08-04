@@ -1,0 +1,18 @@
+{
+  "id": "mig_d0pga5ar9e9qaqkp3cvg",
+  "parentID": "mig_d0pg9vir9e9qaqkp3cug",
+  "checksum": "1:6e2c9201eddc6a60012fddce729e1529e62e5a4e7e5ac1c99dd7b1763acd1924",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "grade",
+          "type": "int",
+          "notNull": true,
+          "defaultValue": "0"
+        },
+        "table": "lessons"
+      }
+    }
+  ]
+}

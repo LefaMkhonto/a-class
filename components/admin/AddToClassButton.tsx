@@ -58,6 +58,7 @@ export default function AddToClass({ ID }: AddToClassProps) {
   const [isPending, startTransition] = useTransition();
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
+  const [showSubmit, setShowSubmit] = useState(true);
   const [classes, setClass] = useState<any>([]);
   const [error, setError] = useState<string | undefined>("");
   const [success, setSuccess] = useState<string | undefined>("");
@@ -99,12 +100,18 @@ export default function AddToClass({ ID }: AddToClassProps) {
       ID: ID,
     };
     startTransition(async () => {
+      setError("");
+      setSuccess("");
       addToClass(sumbmittedValues).then(async (data) => {
         setError(data.error);
 
         if (data.success === true) {
           setSuccess("Successfully added student to class");
           setLoading(false);
+          setShowSubmit(false);
+          setTimeout(() => {
+            router.refresh();
+          }, 3000);
         }
         setLoading(false);
       });
@@ -125,6 +132,7 @@ export default function AddToClass({ ID }: AddToClassProps) {
     if (!loading) {
       setOpen(false);
       setLoading(true);
+      setShowSubmit(true);
     }
   };
 
@@ -214,6 +222,8 @@ export default function AddToClass({ ID }: AddToClassProps) {
                 <button
                   type="submit"
                   className="rounded-sm bg-green-600 hover:bg-green-400 w-full p-2 mt-2 text-white"
+                  disabled={isPending}
+                  hidden={!showSubmit} // Hide button if showSubmit is false
                 >
                   Add Student
                 </button>

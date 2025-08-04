@@ -10,6 +10,7 @@ export type classes = {
   tutor_name: string;
   subjectLable: string;
   grade: number;
+  completed_lessons: number;
   student_names: Array<{ id: string; name: string; color: string }>;
   tutor_id: string;
 };
@@ -48,6 +49,10 @@ export const classesColumns: ColumnDef<classes>[] = [
   {
     accessorKey: "grade",
     header: "Grade",
+  },
+  {
+    accessorKey: "completed_lessons",
+    header: "No. Lessons",
   },
   {
     header: "student_names",

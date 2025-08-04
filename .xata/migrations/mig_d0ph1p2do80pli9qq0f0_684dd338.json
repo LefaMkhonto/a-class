@@ -1,0 +1,13 @@
+{
+  "id": "mig_d0ph1p2do80pli9qq0f0",
+  "parentID": "mig_d0ph1maunsp1bris8gc0",
+  "checksum": "1:684dd338c155dd23f84c07e605f6d469d4c53b956535ac733d0fd7ecbce5a539",
+  "operations": [
+    {
+      "removeColumn": {
+        "column": "student_memberrship",
+        "table": "recieved_pay"
+      }
+    }
+  ]
+}

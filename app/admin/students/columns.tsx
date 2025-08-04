@@ -14,14 +14,16 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { MoreHorizontal } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 // This type is used to define the shape of our data.
 // You can use a Zod schema here if you want.
 export type Students = {
+  user: any;
   id: string;
   subjectLabels: Array<{ id: string; label: string; color: string }>;
 
-  status: "applying" | "awaiting payment" | "paid" | "cancelled lessons";
+  status: "applying" | "enrolled";
   school: string;
   student_name: string;
 };
@@ -83,7 +85,8 @@ export const studentColumns: ColumnDef<Students>[] = [
   {
     id: "actions",
     cell: ({ row }) => {
-      const payment = row.original;
+      const student = row.original;
+      const router = useRouter();
 
       return (
         <DropdownMenu>
@@ -95,14 +98,14 @@ export const studentColumns: ColumnDef<Students>[] = [
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuLabel>Actions</DropdownMenuLabel>
-            <DropdownMenuItem
-              onClick={() => navigator.clipboard.writeText(payment.id)}
-            >
-              Copy payment ID
-            </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>View customer</DropdownMenuItem>
-            <DropdownMenuItem>View payment details</DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => {
+                router.push(`/admin/students/${student.user.id}`);
+              }}
+            >
+              View student details
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       );
