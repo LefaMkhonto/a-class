@@ -75,7 +75,7 @@ export default function AddToClass({ ID }: AddToClassProps) {
     async function fetchData() {
       try {
         const classRes = await fetch(
-          `${baseUrl}/api/database/classes/getClasses`
+          `${baseUrl}/api/database/classes/getClasses`,
         );
         const classData = await classRes.json();
 
@@ -109,9 +109,7 @@ export default function AddToClass({ ID }: AddToClassProps) {
           setSuccess("Successfully added student to class");
           setLoading(false);
           setShowSubmit(false);
-          setTimeout(() => {
-            router.refresh();
-          }, 3000);
+          setTimeout(() => window.location.reload(), 3000);
         }
         setLoading(false);
       });
@@ -149,6 +147,10 @@ export default function AddToClass({ ID }: AddToClassProps) {
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)}>
               <div className="w-full">
+                <h2 className="text-xl font-semibold mb-4">
+                  Add Student to Class
+                </h2>
+
                 <FormField
                   control={form.control}
                   name="Class"
@@ -165,16 +167,23 @@ export default function AddToClass({ ID }: AddToClassProps) {
                                 disabled={isPending}
                                 className={cn(
                                   "w-full justify-between",
-                                  !field.value && "text-muted-foreground"
+                                  !field.value && "text-muted-foreground",
                                 )}
                               >
                                 {field.value
                                   ? classes.find(
-                                      (lesson: any) => lesson.id === field.value
+                                      (lesson: any) =>
+                                        lesson.id === field.value,
                                     )?.subjectLable +
                                     " - " +
                                     classes.find(
-                                      (lesson: any) => lesson.id === field.value
+                                      (lesson: any) =>
+                                        lesson.id === field.value,
+                                    )?.grade +
+                                    " - " +
+                                    classes.find(
+                                      (lesson: any) =>
+                                        lesson.id === field.value,
                                     )?.tutor_name
                                   : "Select Class..."}
                                 <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -201,10 +210,10 @@ export default function AddToClass({ ID }: AddToClassProps) {
                                           "mr-2 h-4 w-4",
                                           field.value === lesson.id
                                             ? "opacity-100"
-                                            : "opacity-0"
+                                            : "opacity-0",
                                         )}
                                       />
-                                      {`${lesson.subjectLable} - ${lesson.tutor_name}`}
+                                      {`${lesson.subjectLable} - ${lesson.grade} - ${lesson.tutor_name}`}
                                     </CommandItem>
                                   ))}
                                 </CommandGroup>
@@ -217,13 +226,15 @@ export default function AddToClass({ ID }: AddToClassProps) {
                     </FormItem>
                   )}
                 />
+
                 <FormError message={error} />
                 <FormSuccess message={success} />
+
                 <button
                   type="submit"
-                  className="rounded-sm bg-green-600 hover:bg-green-400 w-full p-2 mt-2 text-white"
+                  className="rounded-sm bg-green-900 hover:bg-green-800 w-full p-2 mt-4 text-white font-medium disabled:opacity-50 disabled:cursor-not-allowed"
                   disabled={isPending}
-                  hidden={!showSubmit} // Hide button if showSubmit is false
+                  hidden={!showSubmit}
                 >
                   Add Student
                 </button>
@@ -232,10 +243,10 @@ export default function AddToClass({ ID }: AddToClassProps) {
           </Form>
           <button
             onClick={closeDialog}
-            className="w-full ring-1 ring-green-600 text-black rounded-sm hover:bg-green-50 p-2 mt-2"
-            disabled={isPending} // Disable close button during loading
+            className="w-full ring-1 ring-green-900 text-black rounded-sm hover:bg-green-50 p-2 mt-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            disabled={isPending}
           >
-            Close
+            Cancel
           </button>
         </CustomAlertDialog>
       </div>

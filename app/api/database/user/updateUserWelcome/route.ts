@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
-import { getXataClient } from "@/src/xata";
-import { updateUserWelcome } from "@/data/user";
-
-const xata = getXataClient();
+import { db } from "@/src/db";
+import { profiles } from "@/src/db/schema";
+import { eq } from "drizzle-orm";
 
 export async function GET(request: Request) {
   try {
@@ -11,16 +10,20 @@ export async function GET(request: Request) {
 
     if (!id) {
       return NextResponse.json(
-        { success: false, error: "Email is required" },
+        { success: false, error: "ID is required" },
         { status: 400 }
       );
     }
 
-    const updatedUser = await xata.db.nextauth_users.update(id, {
-      first_time: false,
-    });
+    const updatedUser = await db
+      .update(profiles)
+      .set({
+        first_time: false,
+      })
+      .where(eq(profiles.id, id))
+      .returning();
 
-    return NextResponse.json({ success: true, data: updatedUser });
+    return NextResponse.json({ success: true, data: updatedUser[0] });
   } catch (error: any) {
     return NextResponse.json(
       { success: false, error: error.message },

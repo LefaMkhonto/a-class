@@ -219,35 +219,3 @@ export default function SignUpForm() {
     </div>
   );
 }
-
-// const res = await fetch(
-//   `/api/database/user/getUserByEmail?email=${values.Email.toLowerCase()}`
-// );
-// const info = await res.json();
-
-// if (info.success != true) {
-//   console.error("Error:", info.error);
-// }
-
-// const user = info.data;
-
-// if (user && !user?.emailVerified) {
-//   const res = await fetch(
-//     `/api/database/tokens/generateVerificationToken?email=${values.Email.toLowerCase()}`
-//   );
-//   const info = await res.json();
-
-//   if (info.success != true) {
-//     console.error("Error:", info.error);
-//   }
-
-//   const verificationToken = info.data;
-//   await fetch(`/api/emails/sendVerificationEmail`, {
-//     method: "POST",
-//     // headers: { "Content-Type": "application/json" },
-//     body: JSON.stringify({
-//       token: verificationToken.token,
-//       email: values.Email.toLowerCase(),
-//     }),
-//   });
-// }

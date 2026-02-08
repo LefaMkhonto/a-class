@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
-import { getXataClient } from "@/src/xata";
+import { db } from "@/src/db";
+import { profiles } from "@/src/db/schema";
+import { eq } from "drizzle-orm";
 
-const xata = getXataClient();
+// Force dynamic rendering and disable caching
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export async function GET(request: Request) {
   try {
@@ -11,21 +15,19 @@ export async function GET(request: Request) {
     if (!email) {
       return NextResponse.json(
         { success: false, error: "Email is required" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
-    const user = await xata.db.nextauth_users
-      .filter({
-        email: email,
-      })
-      .getFirst();
+    const user = await db.query.profiles.findFirst({
+      where: eq(profiles.email, email),
+    });
 
     return NextResponse.json({ success: true, data: user });
   } catch (error: any) {
     return NextResponse.json(
       { success: false, error: error.message },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

@@ -1,0 +1,19 @@
+{
+  "id": "mig_d4sqdrg900d20uqb297g",
+  "parentID": "mig_d4sqdj6d6l422rke0vng",
+  "checksum": "1:53476de1a424deaeeb0262c3e09ee7f3006230e4e3319d60630d2cb327325d86",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "student",
+          "type": "link",
+          "link": {
+            "table": "students"
+          }
+        },
+        "table": "recieved_pay"
+      }
+    }
+  ]
+}

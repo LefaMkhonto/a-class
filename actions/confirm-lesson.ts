@@ -1,12 +1,19 @@
 "use server";
 
-import { getXataClient } from "@/src/xata";
 import { confirmLessonSchema } from "@/validation/confirm-lesson";
-
-const xata = getXataClient();
+import { db } from "@/src/db";
+import {
+  classes,
+  students,
+  tutors,
+  profiles,
+  studentLessonMembership,
+  lessons,
+  subjects,
+} from "@/src/db/schema";
+import { eq, and } from "drizzle-orm";
 
 export const confirmLesson = async (values: any) => {
-  const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
   const validatedFields = confirmLessonSchema.safeParse(values);
 
   if (!validatedFields.success) {
@@ -14,72 +21,150 @@ export const confirmLesson = async (values: any) => {
   }
 
   if (validatedFields.success) {
-    const { Students } = validatedFields.data;
-    const classInfo = await xata.db.classes.read(values.classID);
+    try {
+      const { Students } = validatedFields.data;
 
-    // Map through Students (array of student ids) and fetch their info
+      // Get class info
+      const classInfo = await db.query.classes.findFirst({
+        where: eq(classes.id, values.classID),
+      });
 
-    if (!classInfo) {
-      return { error: "Class not found!" };
-    }
+      if (!classInfo) {
+        return { error: "Class not found!" };
+      }
 
-    const updateClass = await xata.db.classes.update(classInfo.id, {
-      completed_lessons: classInfo.completed_lessons + 1, // Increment completed lessons
-    });
+      // Get tutor info once
+      const tutor = await db.query.tutors.findFirst({
+        where: eq(tutors.id, classInfo.tutor_id),
+      });
 
-    const numericGrade = Number(classInfo.grade);
-
-    const studentInfos = await Promise.all(
-      Students.map(async (studentId: string) => {
-        const student = await xata.db.students.read(studentId);
-        if (!student) {
-          console.warn(`Student with ID ${studentId} not found.`);
-          return null; // Return null for not found students
-        }
-        const tutor =
-          classInfo.tutor && (await xata.db.tutors.read(classInfo.tutor?.id));
-        if (!tutor) {
-          console.warn(`Tutor with ID ${classInfo.tutor} not found.`);
-          return null; // Return null if tutor not found
-        }
-
-        const tutorInfo =
-          tutor.user && (await xata.db.nextauth_users.read(tutor.user?.id));
-        if (!tutorInfo) {
-          console.warn(`User with ID ${tutor.user?.id} not found.`);
-        }
-
-        const membership = await xata.db.student_lesson_membership
-          .filter({
-            student: studentId,
-            classes: classInfo.id,
+      const tutorInfo = tutor?.profile_id
+        ? await db.query.profiles.findFirst({
+            where: eq(profiles.id, tutor.profile_id),
           })
-          .getFirst();
+        : null;
 
-        if (!membership) {
-          console.warn(
-            `Membership for student ID ${studentId} in class ${classInfo.id} not found.`
-          );
-          return null; // Return null if membership not found
+      // Fetch all student info once
+      const studentInfos = await Promise.all(
+        Students.map((studentId: string) =>
+          db.query.students.findFirst({
+            where: eq(students.id, studentId),
+          }),
+        ),
+      );
+
+      const validStudents = studentInfos.filter(Boolean);
+      const studentMap = new Map(
+        validStudents.map((student: any) => [student.id, student]),
+      );
+
+      // Update class completed_lessons count
+      await db
+        .update(classes)
+        .set({
+          completed_lessons: (classInfo.completed_lessons || 0) + 1,
+        })
+        .where(eq(classes.id, classInfo.id))
+        .returning();
+
+      const numericGrade = Number(classInfo.grade);
+
+      // Process each student
+      await Promise.all(
+        Students.map(async (studentId: string) => {
+          try {
+            // Get student info
+            const student = studentMap.get(studentId);
+
+            if (!student) {
+              console.warn(`Student with ID ${studentId} not found.`);
+              return null;
+            }
+
+            // Get membership
+            const membership = await db.query.studentLessonMembership.findFirst(
+              {
+                where: and(
+                  eq(studentLessonMembership.student_id, studentId),
+                  eq(studentLessonMembership.classes_id, classInfo.id),
+                ),
+              },
+            );
+
+            if (!membership) {
+              console.warn(
+                `Membership for student ID ${studentId} in class ${classInfo.id} not found.`,
+              );
+              return null;
+            }
+
+            // Create lesson record
+            await db
+              .insert(lessons)
+              .values({
+                subject: classInfo.subject || undefined,
+                grade: numericGrade,
+                student_name: student.student_name || undefined,
+                tutor_name: tutorInfo?.name || undefined,
+                parent_id: student.profile_id,
+                tutor_id: classInfo.tutor_id,
+              })
+              .returning();
+
+            // Update membership completed lessons
+            await db
+              .update(studentLessonMembership)
+              .set({
+                number_of_lessons_comp:
+                  (membership.number_of_lessons_comp || 0) + 1,
+              })
+              .where(eq(studentLessonMembership.id, membership.id))
+              .returning();
+          } catch (error) {
+            console.error(`Error processing student ${studentId}:`, error);
+          }
+        }),
+      );
+
+      // Send attendance confirmation emails to students
+      const studentEmails: string[] = [];
+      const studentNames: string[] = [];
+
+      validStudents.forEach((student: any) => {
+        if (student.email_for_lesson) {
+          studentEmails.push(student.email_for_lesson);
+          studentNames.push(student.student_name || "Student");
+        }
+      });
+
+      if (studentEmails.length > 0) {
+        // Get subject label
+        let subjectLabel = classInfo.subject;
+        if (classInfo.subject) {
+          const subject = await db.query.subjects.findFirst({
+            where: eq(subjects.id, classInfo.subject),
+          });
+          subjectLabel = subject?.label || classInfo.subject;
         }
 
-        const lesson = await xata.db.lessons.create({
-          subject: classInfo.subject,
-          grade: numericGrade,
-          student_name: student.student_name,
-          tutor_name: tutorInfo?.name,
-          parent: student.user,
+        await fetch(`http://localhost:3000/api/emails/confirmLesson`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            emails: studentEmails,
+            studentNames,
+            subject: subjectLabel,
+            tutorName: tutorInfo?.name,
+          }),
         });
+      }
 
-        const updateMemberships =
-          await xata.db.student_lesson_membership.update(membership?.id, {
-            number_of_lessons_comp: membership?.number_of_lessons_comp + 1, // Increment comp lessons
-          });
-      })
-    );
-
-    return { success: true };
+      return { success: true };
+    } catch (error: any) {
+      console.error("Error confirming lesson:", error);
+      return { error: error.message || "An error occurred" };
+    }
   } else {
-    return { error: "Apllication error" };
+    return { error: "Application error" };
   }
 };

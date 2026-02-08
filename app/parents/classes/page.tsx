@@ -1,17 +1,16 @@
-import { getServerSession } from "next-auth";
+import { getCurrentUserEmail } from "@/lib/get-current-user";
 import { classesColumns, classes } from "./columns";
 import { DataTable } from "./data-table";
-import { authConfig } from "@/lib/auth";
-import { redirect } from "next/navigation";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 async function getData(): Promise<classes[]> {
   const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
-  const session = await getServerSession(authConfig);
-
-  if (!session) return redirect("/");
+  const userEmail = await getCurrentUserEmail();
 
   const userRes = await fetch(
-    `${baseUrl}/api/database/user/getUserByEmail?email=${session?.user?.email}`
+    `${baseUrl}/api/database/user/getUserByEmail?email=${userEmail}`,
   );
   const userData = await userRes.json();
   if (userData.success != true) {
@@ -20,7 +19,7 @@ async function getData(): Promise<classes[]> {
   const user = userData.data;
 
   const res = await fetch(
-    `${baseUrl}/api/database/parents/getClasses?user_id=${user.id}`
+    `${baseUrl}/api/database/parents/getClasses?user_id=${user.id}`,
   ); // getClasses
 
   const data = await res.json();
@@ -35,8 +34,29 @@ export default async function DemoPage() {
   const data = await getData();
 
   return (
-    <div className="container mx-auto py-10">
-      <DataTable columns={classesColumns} data={data} />
+    <div className="min-h-screen bg-gradient-to-b from-green-50 to-white">
+      <div className="bg-green-900 text-white py-8 px-4 md:px-8 shadow-md">
+        <div className="max-w-7xl mx-auto">
+          <Link href="/parents">
+            <Button
+              variant="ghost"
+              className="text-white hover:bg-green-800 hover:text-white mb-4 -ml-2"
+            >
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Back to Parents Dashboard
+            </Button>
+          </Link>
+          <h1 className="text-3xl md:text-4xl font-bold">
+            My Children's Classes
+          </h1>
+          <p className="text-gray-200 mt-2 text-sm md:text-base">
+            View and manage your children's tutoring classes and lesson bookings
+          </p>
+        </div>
+      </div>
+      <div className="container mx-auto py-8 px-4">
+        <DataTable columns={classesColumns} data={data} />
+      </div>
     </div>
   );
 }

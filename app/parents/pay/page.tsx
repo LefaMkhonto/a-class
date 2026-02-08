@@ -1,9 +1,5 @@
 import { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { getServerSession } from "next-auth";
-import { authConfig } from "@/lib/auth";
-import GetTutorForm from "@/components/forms/GetTutorForm";
-import LoginForm from "@/components/forms/LoginForm";
+import { getCurrentUserEmail } from "@/lib/get-current-user";
 import PayLessonsForm from "@/components/forms/PayLessonsForm";
 
 export const metadata: Metadata = {
@@ -12,19 +8,18 @@ export const metadata: Metadata = {
 
 export default async function Home() {
   const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
-  const session = await getServerSession(authConfig);
+  const userEmail = await getCurrentUserEmail();
   const res = await fetch(
-    `${baseUrl}/api/database/user/getUserByEmail?email=${session?.user?.email}`
+    `${baseUrl}/api/database/user/getUserByEmail?email=${userEmail}`,
   );
   const data = await res.json();
   if (data.success != true) {
     console.error("Error:", data.error);
   }
   const user = data.data;
-  // if (session) return redirect("/");
 
   return (
-    <div className="mx-4">
+    <div>
       <PayLessonsForm userID={user.id} />
     </div>
   );

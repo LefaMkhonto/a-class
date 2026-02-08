@@ -1,12 +1,11 @@
 "use server";
 
-import { getXataClient } from "@/src/xata";
+import { db } from "@/src/db";
 import { removeStudentsSchema } from "@/validation/remove-students";
-
-const xata = getXataClient();
+import { eq, and } from "drizzle-orm";
+import { classes, studentLessonMembership } from "@/src/db/schema";
 
 export const removeStudents = async (values: any) => {
-  const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
   const validatedFields = removeStudentsSchema.safeParse(values);
 
   if (!validatedFields.success) {
@@ -14,48 +13,71 @@ export const removeStudents = async (values: any) => {
   }
 
   if (validatedFields.success) {
-    const { Students } = validatedFields.data;
-    const classInfo = await xata.db.classes.read(values.classID);
+    try {
+      const { Students } = validatedFields.data;
 
-    // Map through Students (array of student ids) and fetch their info
+      // Get class info
+      const classInfo = await db.query.classes.findFirst({
+        where: eq(classes.id, values.classID),
+      });
 
-    if (!classInfo) {
-      return { error: "Class not found!" };
+      if (!classInfo) {
+        return { error: "Class not found!" };
+      }
+
+      // Remove each student
+      await Promise.all(
+        Students.map(async (studentId: string) => {
+          try {
+            // Get membership
+            const membership = await db.query.studentLessonMembership.findFirst(
+              {
+                where: and(
+                  eq(studentLessonMembership.student_id, studentId),
+                  eq(studentLessonMembership.classes_id, classInfo.id),
+                ),
+              },
+            );
+
+            if (!membership) {
+              console.warn(
+                `Membership for student ID ${studentId} in class ${classInfo.id} not found.`,
+              );
+              return null;
+            }
+
+            // Remove student from class student_ids array
+            if (classInfo.student_ids && Array.isArray(classInfo.student_ids)) {
+              const updatedStudents = classInfo.student_ids.filter(
+                (id: string) => id !== studentId,
+              );
+
+              await db
+                .update(classes)
+                .set({
+                  student_ids: updatedStudents,
+                })
+                .where(eq(classes.id, values.classID))
+                .returning();
+            }
+
+            // Delete membership
+            await db
+              .delete(studentLessonMembership)
+              .where(eq(studentLessonMembership.id, membership.id))
+              .returning();
+          } catch (error) {
+            console.error(`Error processing student ${studentId}:`, error);
+          }
+        }),
+      );
+
+      return { success: true };
+    } catch (error: any) {
+      console.error("Error removing students:", error);
+      return { error: error.message || "An error occurred" };
     }
-
-    const studentInfos = await Promise.all(
-      Students.map(async (studentId: string) => {
-        const membership = await xata.db.student_lesson_membership
-          .filter({
-            student: studentId,
-            classes: classInfo.id,
-          })
-          .getFirst();
-
-        if (!membership) {
-          console.warn(
-            `Membership for student ID ${studentId} in class ${classInfo.id} not found.`
-          );
-          return null; // Return null if membership not found
-        }
-
-        if (classInfo.student_ids && Array.isArray(classInfo.student_ids)) {
-          const updatedStudents = classInfo.student_ids.filter(
-            (id: string) => id !== studentId
-          );
-          const updateClass = await xata.db.classes.update(values.classID, {
-            student_ids: updatedStudents,
-          });
-        }
-
-        const deleteMembership = await xata.db.student_lesson_membership.delete(
-          membership.id
-        );
-      })
-    );
-
-    return { success: true };
   } else {
-    return { error: "Apllication error" };
+    return { error: "Application error" };
   }
 };

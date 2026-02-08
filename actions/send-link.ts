@@ -1,26 +1,34 @@
 "use server";
 
-import { getXataClient } from "@/src/xata";
+import { db } from "@/src/db";
 import { sendLinkSchema } from "@/validation/send-link";
-import { reSplitAlphaNumeric } from "@tanstack/react-table";
-
-const xata = getXataClient();
+import { eq } from "drizzle-orm";
+import { classes, students } from "@/src/db/schema";
 
 export const sendLink = async (values: any) => {
-  const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
   const validatedFields = sendLinkSchema.safeParse(values);
 
   if (!validatedFields.success) {
     return { error: "Invalid fields!" };
   }
 
-  if (validatedFields.success) {
+  try {
     const { Link, Students } = validatedFields.data;
-    const classInfo = await xata.db.classes.read(values.classID);
+    const classInfo = await db.query.classes.findFirst({
+      where: eq(classes.id, values.classID),
+    });
+
+    if (!classInfo) {
+      return { error: "Class not found" };
+    }
 
     // Map through Students (array of student ids) and fetch their info
     const studentInfos = await Promise.all(
-      Students.map((studentId: string) => xata.db.students.read(studentId))
+      Students.map((studentId: string) =>
+        db.query.students.findFirst({
+          where: eq(students.id, studentId),
+        }),
+      ),
     );
 
     // Filter out any null results (in case some students are not found)
@@ -28,15 +36,31 @@ export const sendLink = async (values: any) => {
 
     // Map to get the email_for_lesson from each student
     const studentEmails = validStudentInfos.map(
-      (student: any) => student.email_for_lesson
+      (student: any) => student.email_for_lesson,
     );
 
-    console.log("Student Emails:", studentEmails);
+    // Map to get student names for personalization
+    const studentNames = validStudentInfos.map(
+      (student: any) => student.student_name || "Student",
+    );
 
-    // send an email to the student emails
+    // Send email with lesson link to students
+    if (studentEmails.length > 0) {
+      await fetch(`http://localhost:3000/api/emails/sendLessonLink`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          emails: studentEmails,
+          studentNames,
+          link: Link,
+          classId: classInfo.id,
+        }),
+      });
+    }
 
     return { success: true };
-  } else {
-    return { error: "Apllication error" };
+  } catch (error: any) {
+    console.error("Error in sendLink:", error);
+    return { error: error.message || "An error occurred" };
   }
 };

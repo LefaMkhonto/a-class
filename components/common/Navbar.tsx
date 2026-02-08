@@ -96,6 +96,25 @@ export default function Navbar(props: any) {
                 </DropdownMenuPortal>
               </DropdownMenuSub>
               <DropdownMenuSeparator />
+              <Link href={"/parents"}>
+                <DropdownMenuItem className="font-bold">
+                  Manage Classes
+                </DropdownMenuItem>
+              </Link>
+              {props.admin && (
+                <Link href={"/admin"}>
+                  <DropdownMenuItem className="font-bold">
+                    Admin
+                  </DropdownMenuItem>
+                </Link>
+              )}
+              {props.tutoring && (
+                <Link href={"/tutoring"}>
+                  <DropdownMenuItem className="font-bold">
+                    Tutoring
+                  </DropdownMenuItem>
+                </Link>
+              )}
               {props.session && (
                 <Link href={"/account-details"}>
                   <DropdownMenuItem className="font-bold">

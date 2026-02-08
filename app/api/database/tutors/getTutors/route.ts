@@ -1,41 +1,49 @@
 import { NextResponse } from "next/server";
-import { getXataClient } from "@/src/xata";
-import { getUserByEmail } from "@/data/user";
-
-const xata = getXataClient();
+import { db } from "@/src/db";
+import { eq, and } from "drizzle-orm";
+import {
+  tutors,
+  subjects,
+  classes,
+  studentLessonMembership,
+  profiles,
+  varsity,
+  degrees,
+} from "@/src/db/schema";
 
 export async function GET(request: Request) {
   try {
-    const tutorData = await xata.db.tutors
-      .select(["id", "subjects", "varsity", "degree", "user", "applying"])
-      .getAll();
+    const tutorData = await db.query.tutors.findMany();
 
-    let status = "enrolled";
     const updatedTutor = await Promise.all(
       tutorData?.map(async (tutor: any) => {
+        const status = tutor.applying === true ? "Applying" : "Tutoring";
         const subjectLabels = await Promise.all(
-          tutor.subjects?.map(async (subject: any) => {
-            const subjectTitle = await xata.db.subjects.read(subject);
+          tutor.subjects?.map(async (subjectId: any) => {
+            const subjectTitle = await db.query.subjects.findFirst({
+              where: eq(subjects.id, subjectId),
+            });
 
-            const classes = await xata.db.classes
-              .filter({
-                subject: subject,
-                tutor: tutor.id,
-              })
-              .getAll();
+            const classesList = await db.query.classes.findMany({
+              where: and(
+                eq(classes.subject, subjectId),
+                eq(classes.tutor_id, tutor.id),
+              ),
+            });
 
-            const isAssigned = classes.length > 0;
+            const isAssigned = classesList.length > 0;
 
             let color: string;
             if (isAssigned) {
               const memberships = await Promise.all(
-                classes.map(async (cls: any) => {
-                  const allMemberships = await xata.db.student_lesson_membership
-                    .filter({
-                      classes: cls.id,
-                      tutor: tutor.id,
-                    })
-                    .getAll();
+                classesList.map(async (cls: any) => {
+                  const allMemberships =
+                    await db.query.studentLessonMembership.findMany({
+                      where: and(
+                        eq(studentLessonMembership.classes_id, cls.id),
+                        eq(studentLessonMembership.tutor_id, tutor.id),
+                      ),
+                    });
 
                   if (allMemberships.length > 0) {
                     // this will establish if they have a student in their class
@@ -50,7 +58,7 @@ export async function GET(request: Request) {
                     color: color,
                     grade: cls.grade,
                   };
-                })
+                }),
               );
 
               // Flatten the memberships array
@@ -60,7 +68,6 @@ export async function GET(request: Request) {
             } else {
               if (tutor.applying === true) {
                 color = "text-black";
-                status = "applying";
               } else {
                 color = "text-red-500";
               }
@@ -71,42 +78,43 @@ export async function GET(request: Request) {
                 grade: null,
               };
             }
-          }) || []
+          }) || [],
         );
 
         const flatSubjectLabels = subjectLabels.flat();
-        const varsityTitle = await xata.db.varsity
-          .filter({
-            value: tutor.varsiy,
-          })
-          .getFirst();
+        const varsityTitle = await db.query.varsity.findFirst({
+          where: eq(varsity.value, tutor.varsity),
+        });
 
-        const degreeTitle = await xata.db.degrees
-          .filter({
-            value: tutor.degree,
-          })
-          .getFirst();
+        const degreeTitle = await db.query.degrees.findFirst({
+          where: eq(degrees.value, tutor.degree),
+        });
 
-        const userInfo = tutor.user?.id
-          ? await xata.db.nextauth_users.read(tutor.user.id)
+        const userInfo = tutor.profile_id
+          ? await db.query.profiles.findFirst({
+              where: eq(profiles.id, tutor.profile_id),
+            })
           : null;
 
         return {
           ...tutor,
           status,
           subjectLabels: flatSubjectLabels,
-          tutor_name: userInfo?.name,
+          tutor_name:
+            userInfo?.name && userInfo?.surname
+              ? `${userInfo.name} ${userInfo.surname}`
+              : userInfo?.name || null,
           varsityTitle: varsityTitle?.label,
           degreeTitle: degreeTitle?.label,
         };
-      })
+      }),
     );
 
     return NextResponse.json({ success: true, data: updatedTutor });
   } catch (error: any) {
     return NextResponse.json(
       { success: false, error: error.message },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

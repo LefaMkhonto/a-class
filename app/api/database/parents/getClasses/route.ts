@@ -1,8 +1,12 @@
 import { NextResponse } from "next/server";
-import { getXataClient } from "@/src/xata";
-import { sub } from "date-fns";
-
-const xata = getXataClient();
+import { db } from "@/src/db";
+import { eq } from "drizzle-orm";
+import {
+  students,
+  studentLessonMembership,
+  classes,
+  subjects,
+} from "@/src/db/schema";
 
 export async function GET(request: Request) {
   try {
@@ -12,27 +16,29 @@ export async function GET(request: Request) {
     if (!user_id) {
       return NextResponse.json(
         { success: false, error: "User ID is required" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
-    const students = await xata.db.students
-      .filter({
-        user: user_id,
-      })
-      .getAll();
+    const studentsList = await db.query.students.findMany({
+      where: eq(students.profile_id, user_id),
+    });
 
     const updatedStudents = await Promise.all(
-      students?.map(async (student: any) => {
-        const memberships = await xata.db.student_lesson_membership
-          .filter({ student: student.id })
-          .getAll();
+      studentsList?.map(async (student: any) => {
+        const memberships = await db.query.studentLessonMembership.findMany({
+          where: eq(studentLessonMembership.student_id, student.id),
+        });
 
         const updatedMemberships = await Promise.all(
           memberships.map(async (membership: any) => {
-            const cls = await xata.db.classes.read(membership.classes);
+            const cls = await db.query.classes.findFirst({
+              where: eq(classes.id, membership.classes_id),
+            });
             const subject = cls?.subject
-              ? await xata.db.subjects.read(cls?.subject)
+              ? await db.query.subjects.findFirst({
+                  where: eq(subjects.id, cls.subject),
+                })
               : null;
             let status = "Awaiting payment";
             if (
@@ -52,12 +58,13 @@ export async function GET(request: Request) {
               subject_label: subject?.label,
               student_id: student.id,
               status: status,
+              id: membership.id,
             };
-          })
+          }),
         );
 
         return updatedMemberships;
-      })
+      }),
     );
     const flattenedMemberships = updatedStudents.flat();
 
@@ -65,7 +72,7 @@ export async function GET(request: Request) {
   } catch (error: any) {
     return NextResponse.json(
       { success: false, error: error.message },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

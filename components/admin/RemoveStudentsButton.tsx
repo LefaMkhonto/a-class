@@ -60,7 +60,7 @@ export default function RemoveStudentsButton({ classID }: removeStudentProps) {
     async function fetchData() {
       try {
         const classRes = await fetch(
-          `${baseUrl}/api/database/students/getClassStudents?class_id=${classID}`
+          `${baseUrl}/api/database/students/getClassStudents?class_id=${classID}`,
         );
         const classData = await classRes.json();
 
@@ -79,7 +79,6 @@ export default function RemoveStudentsButton({ classID }: removeStudentProps) {
   const router = useRouter();
 
   async function onSubmit(values: z.infer<typeof removeStudentsSchema>) {
-    console.log("submit button clicked");
     setLoading(true);
     const sumbmittedValues = {
       ...values,
@@ -92,11 +91,12 @@ export default function RemoveStudentsButton({ classID }: removeStudentProps) {
         setError(data.error);
 
         if (data.success === true) {
-          setSuccess("Successfully added student to class");
+          setSuccess("Successfully removed student from class");
           setLoading(false);
           setShowSubmit(false);
         }
         setLoading(false);
+        setTimeout(() => window.location.reload(), 3000);
       });
     });
   }
@@ -116,9 +116,6 @@ export default function RemoveStudentsButton({ classID }: removeStudentProps) {
       setOpen(false);
       setLoading(true);
       setShowSubmit(true);
-      setTimeout(() => {
-        router.refresh();
-      }, 3000);
     }
   };
 
@@ -135,91 +132,117 @@ export default function RemoveStudentsButton({ classID }: removeStudentProps) {
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)}>
               <div className="w-full">
+                <h2 className="text-xl font-semibold mb-4">
+                  Remove Student(s)
+                </h2>
+
+                {/* Loading State */}
                 {fetchingStudents ? (
-                  <div className="text-sm text-gray-500 p-2">
-                    Loading students...
+                  <div className="space-y-3">
+                    <div className="text-sm text-slate-600 font-medium">
+                      Loading students...
+                    </div>
+                    <div className="w-full bg-slate-200 rounded-full h-2">
+                      <div
+                        className="bg-green-900 h-2 rounded-full animate-pulse"
+                        style={{ width: "100%" }}
+                      />
+                    </div>
                   </div>
                 ) : !students || students.length === 0 ? (
-                  <div className="text-sm text-gray-500 p-2">
-                    Cant confirm a lesson without students.
+                  <div className="bg-red-50 border border-red-200 rounded-md p-4 mb-4">
+                    <p className="text-sm text-red-800 font-medium">
+                      ❌ No Students Available
+                    </p>
+                    <p className="text-sm text-red-700 mt-2">
+                      There are no students in this class to remove.
+                    </p>
                   </div>
-                ) : null}
-                <FormField
-                  control={form.control}
-                  name="Students"
-                  render={() => (
-                    <FormItem>
-                      <FormLabel>Student(s)</FormLabel>
-                      <div className="grid grid-cols-1 sm:grid-cols-2">
-                        {students.map((student: any) => (
-                          <FormField
-                            key={student.id}
-                            control={form.control}
-                            name="Students"
-                            render={({ field }) => {
-                              return (
-                                <FormItem
-                                  key={student.id}
-                                  className="flex flex-row items-start space-x-3 space-y-0"
-                                >
-                                  <FormControl>
-                                    <Checkbox
-                                      disabled={isPending}
-                                      checked={field.value?.includes(
-                                        student.id
-                                      )}
-                                      onCheckedChange={(checked: any) => {
-                                        return checked
-                                          ? field.onChange([
-                                              ...field.value,
-                                              student.id,
-                                            ])
-                                          : field.onChange(
-                                              Array.isArray(field.value)
-                                                ? field.value.filter(
-                                                    (value: any) =>
-                                                      value !== student.id
-                                                  )
-                                                : []
-                                            );
-                                      }}
-                                    />
-                                  </FormControl>
-                                  <FormLabel className="text-sm font-normal">
-                                    {student.student_name}
-                                  </FormLabel>
-                                </FormItem>
-                              );
-                            }}
-                          />
-                        ))}
-                      </div>
-                      <FormDescription>
-                        Select the student(s) you have just tutored
-                      </FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                ) : (
+                  <FormField
+                    control={form.control}
+                    name="Students"
+                    render={() => (
+                      <FormItem>
+                        <FormLabel>Student(s)</FormLabel>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          {students.map((student: any) => (
+                            <FormField
+                              key={student.id}
+                              control={form.control}
+                              name="Students"
+                              render={({ field }) => {
+                                return (
+                                  <FormItem
+                                    key={student.id}
+                                    className="flex flex-row items-start space-x-3 space-y-0"
+                                  >
+                                    <FormControl>
+                                      <Checkbox
+                                        disabled={isPending}
+                                        checked={field.value?.includes(
+                                          student.id,
+                                        )}
+                                        onCheckedChange={(checked: any) => {
+                                          return checked
+                                            ? field.onChange([
+                                                ...field.value,
+                                                student.id,
+                                              ])
+                                            : field.onChange(
+                                                Array.isArray(field.value)
+                                                  ? field.value.filter(
+                                                      (value: any) =>
+                                                        value !== student.id,
+                                                    )
+                                                  : [],
+                                              );
+                                        }}
+                                      />
+                                    </FormControl>
+                                    <FormLabel className="text-sm font-normal">
+                                      {student.student_name}
+                                    </FormLabel>
+                                  </FormItem>
+                                );
+                              }}
+                            />
+                          ))}
+                        </div>
+                        <FormDescription>
+                          Select the student(s) you would like to remove
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                )}
+
+                <FormError message={error} />
+                <FormSuccess message={success} />
+
+                <button
+                  className="rounded-sm bg-green-900 hover:bg-green-800 w-full p-2 mt-4 text-white font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                  type="submit"
+                  disabled={
+                    isPending ||
+                    fetchingStudents ||
+                    !students ||
+                    students.length === 0
+                  }
+                  hidden={!showSubmit}
+                >
+                  Remove Student(s)
+                </button>
               </div>
-              <FormError message={error} />
-              <FormSuccess message={success} />
-              <button
-                className="rounded-sm bg-green-600 hover:bg-green-400 w-full p-2 mt-2 text-white"
-                type="submit"
-                disabled={isPending} // Disable submit button during loading
-                hidden={!showSubmit}
-              >
-                Submit
-              </button>
             </form>
           </Form>
           <button
             onClick={closeDialog}
-            className="w-full ring-1 ring-green-600 text-black rounded-sm hover:bg-green-50 p-2 mt-2"
-            disabled={isPending} // Disable close button during loading
+            className="w-full ring-1 ring-green-900 text-black rounded-sm hover:bg-green-50 p-2 mt-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            disabled={isPending}
           >
-            Close
+            Cancel
           </button>
         </CustomAlertDialog>
       </div>

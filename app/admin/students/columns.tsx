@@ -21,7 +21,12 @@ import { useRouter } from "next/navigation";
 export type Students = {
   user: any;
   id: string;
-  subjectLabels: Array<{ id: string; label: string; color: string }>;
+  subjectLabels: Array<{
+    id: string;
+    label: string;
+    color: string;
+    grade: number | null;
+  }>;
 
   status: "applying" | "enrolled";
   school: string;
@@ -60,6 +65,21 @@ export const studentColumns: ColumnDef<Students>[] = [
     header: "Student Name",
   },
   {
+    header: "Legend Status",
+    id: "legendStatus",
+    cell: () => null, // Hidden column, only used for filtering
+    enableHiding: false,
+    filterFn: (row, columnId, filterValue) => {
+      const subjects = row.original.subjectLabels;
+
+      // If no filter value, show all
+      if (!filterValue) return true;
+
+      // Check if any subject has the specified color
+      return subjects.some((subject: any) => subject.color === filterValue);
+    },
+  },
+  {
     header: "Subject(s)",
     id: "subjects",
     cell: ({ row }) => {
@@ -70,11 +90,23 @@ export const studentColumns: ColumnDef<Students>[] = [
           {subjects.subjectLabels.map((subject) => {
             return (
               <p key={subject.id} className={subject.color}>
-                {subject.label}
+                {subject.label}{" "}
+                {subject.grade ? `- Grade ${subject.grade}` : ""}
               </p>
             );
           })}
         </div>
+      );
+    },
+    filterFn: (row, columnId, filterValue) => {
+      const subjects = row.original.subjectLabels;
+
+      // If no filter value, show all
+      if (!filterValue) return true;
+
+      // Filter by subject name only
+      return subjects.some((subject: any) =>
+        subject.label?.toLowerCase().includes(filterValue.toLowerCase()),
       );
     },
   },
@@ -101,7 +133,7 @@ export const studentColumns: ColumnDef<Students>[] = [
             <DropdownMenuSeparator />
             <DropdownMenuItem
               onClick={() => {
-                router.push(`/admin/students/${student.user.id}`);
+                router.push(`/admin/students/${student.id}`);
               }}
             >
               View student details

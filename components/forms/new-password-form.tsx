@@ -26,9 +26,6 @@ import { Eye } from "lucide-react";
 import { EyeOff } from "lucide-react";
 
 export default function NewPasswordForm() {
-  const searchParams = useSearchParams();
-  const token = searchParams?.get("token");
-
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | undefined>("");
   const [success, setSuccess] = useState<string | undefined>("");
@@ -49,7 +46,7 @@ export default function NewPasswordForm() {
     setSuccess("");
 
     startTransition(() => {
-      newPassword(values, token).then((data) => {
+      newPassword(values).then((data) => {
         setError(data.error);
         setSuccess(data.success);
       });

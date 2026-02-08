@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { getXataClient } from "@/src/xata";
+import { db } from "@/src/db";
+import { eq } from "drizzle-orm";
+import { lessons, subjects } from "@/src/db/schema";
 import { format } from "date-fns";
 
-const xata = getXataClient();
-
-const formatTime = (timestamp: number) => {
+const formatTime = (timestamp: Date) => {
   return format(timestamp, "y LLLL do");
 };
 
@@ -16,33 +16,40 @@ export async function GET(request: Request) {
     if (!user_id) {
       return NextResponse.json(
         { success: false, error: "User ID is required" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
-    const lessons = await xata.db.lessons.filter({ parent: user_id }).getAll();
+    const lessonsList = await db.query.lessons.findMany({
+      where: eq(lessons.parent_id, user_id),
+    });
 
     const updatedLessons = await Promise.all(
-      lessons?.map(async (lesson: any) => {
+      lessonsList?.map(async (lesson: any) => {
         const subject = lesson?.subject
-          ? await xata.db.subjects.read(lesson?.subject)
+          ? await db.query.subjects.findFirst({
+              where: eq(subjects.id, lesson.subject),
+            })
           : null;
 
-        const updatedPaymentDate = formatTime(lesson.xata.createdAt);
+        // Parse the ISO string from database and format it
+        const lessonDate = new Date(lesson.created_at);
+        const updatedLessonDate = formatTime(lessonDate);
 
         return {
           ...lesson,
           subjectLable: subject?.label,
-          lesson_date: updatedPaymentDate,
+          lesson_date: lesson.created_at,
+          lesson_date_display: updatedLessonDate,
         };
-      })
+      }),
     );
 
     return NextResponse.json({ success: true, data: updatedLessons });
   } catch (error: any) {
     return NextResponse.json(
       { success: false, error: error.message },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

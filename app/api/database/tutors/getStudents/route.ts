@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
-import { getXataClient } from "@/src/xata";
-import { sub } from "date-fns";
-
-const xata = getXataClient();
+import { db } from "@/src/db";
+import { eq, and } from "drizzle-orm";
+import { classes, students, studentLessonMembership } from "@/src/db/schema";
 
 export async function GET(request: Request) {
   try {
@@ -12,19 +11,28 @@ export async function GET(request: Request) {
     if (!class_id) {
       return NextResponse.json(
         { success: false, error: "Class ID is required" },
-        { status: 400 }
+        { status: 400 },
       );
     }
-    const cls = await xata.db.classes.read(class_id);
+    const cls = await db.query.classes.findFirst({
+      where: eq(classes.id, class_id),
+    });
     const students_ids = cls?.student_ids;
 
     const updatedStudents = await Promise.all(
       students_ids?.length
         ? students_ids?.map(async (student_id: any) => {
-            const membership = await xata.db.student_lesson_membership
-              .filter({ student: student_id, classes: class_id })
-              .getFirst();
-            const student = await xata.db.students.read(student_id);
+            const membership = await db.query.studentLessonMembership.findFirst(
+              {
+                where: and(
+                  eq(studentLessonMembership.student_id, student_id),
+                  eq(studentLessonMembership.classes_id, class_id),
+                ),
+              },
+            );
+            const student = await db.query.students.findFirst({
+              where: eq(students.id, student_id),
+            });
 
             if (
               membership &&
@@ -36,7 +44,7 @@ export async function GET(request: Request) {
 
             return null; // Explicitly return null if condition not met
           })
-        : []
+        : [],
     );
 
     // Filter out nulls
@@ -46,7 +54,7 @@ export async function GET(request: Request) {
   } catch (error: any) {
     return NextResponse.json(
       { success: false, error: error.message },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

@@ -1,15 +1,12 @@
 "use server";
 
 import * as z from "zod";
-import bcrypt from "bcryptjs";
 import { signupSchema } from "@/validation/sign-up";
-import { generateVerificationToken } from "@/lib/tokens";
-import { getXataClient } from "@/src/xata";
-const xata = getXataClient();
+import { createClient } from "@/lib/supabase/server";
+import { db } from "@/src/db";
+import { profiles } from "@/src/db/schema";
 
 export const signup = async (values: z.infer<typeof signupSchema>) => {
-  const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
-
   const validatedFields = signupSchema.safeParse(values);
 
   if (!validatedFields.success) {
@@ -17,49 +14,48 @@ export const signup = async (values: z.infer<typeof signupSchema>) => {
   }
 
   const { Email, Password, Name, Surname, Number } = validatedFields.data;
-  const hashedPassword = await bcrypt.hash(Password, 10);
 
-  const res = await fetch(
-    `${baseUrl}/api/database/user/getUserByEmail?email=${Email.toLowerCase()}`
-  );
-  const data = await res.json();
+  try {
+    const supabase = await createClient();
 
-  if (data.success != true) {
-    console.error("Error:", data.error);
-  }
-
-  const existingUsers = data.data;
-
-  if (existingUsers) {
-    return { error: "Email already in use!" };
-  } else {
-    const res = await fetch(
-      `${baseUrl}/api/database/user/createUser?email=${Email.toLowerCase()}&password=${hashedPassword}&name=${Name}&surname=${Surname}&number=${Number}`
-    );
-    const data = await res.json();
-    if (data.success != true) {
-      console.error("Error:", data.error);
-    }
-
-    const response = await fetch(
-      `${baseUrl}/api/database/tokens/generateVerificationToken?email=${Email.toLowerCase()}`
-    );
-    const info = await response.json();
-
-    if (info.success != true) {
-      console.error("Error:", info.error);
-    }
-
-    const verificationToken = info.data.token;
-
-    await fetch(`${baseUrl}/api/emails/sendVerificationEmail`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        token: verificationToken,
-        email: Email.toLowerCase(),
-      }),
+    // Sign up with Supabase Auth
+    const { data: authData, error: authError } = await supabase.auth.signUp({
+      email: Email.toLowerCase(),
+      password: Password,
+      options: {
+        emailRedirectTo: `${process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000"}/auth/callback`,
+        data: {
+          name: Name,
+          surname: Surname,
+          phone_number: Number,
+        },
+      },
     });
+
+    if (authError) {
+      if (authError.message.includes("already registered")) {
+        return { error: "Email already in use!" };
+      }
+      return { error: authError.message };
+    }
+
+    if (!authData.user) {
+      return { error: "Failed to create user" };
+    }
+
+    // Create profile in profiles table
+    await db.insert(profiles).values({
+      id: authData.user.id,
+      email: Email.toLowerCase(),
+      name: Name,
+      surname: Surname,
+      phone_number: parseInt(Number),
+      first_time: true,
+    });
+
     return { success: "Confirmation email sent" };
+  } catch (error: any) {
+    console.error("Signup error:", error);
+    return { error: error.message || "An error occurred during signup" };
   }
 };

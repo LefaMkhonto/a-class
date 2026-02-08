@@ -1,13 +1,10 @@
 import { NextResponse } from "next/server";
-import { getXataClient } from "@/src/xata";
-
-const xata = getXataClient();
+import { db } from "@/src/db";
+import { subjects } from "@/src/db/schema";
 
 export async function GET(request: Request) {
   try {
-    const subjectsData = await xata.db.subjects
-      .select(["value", "label"])
-      .getAll();
+    const subjectsData = await db.select().from(subjects);
 
     return NextResponse.json({ success: true, data: subjectsData });
   } catch (error: any) {

@@ -1,16 +1,12 @@
 "use server";
 
 import * as z from "zod";
-import { getTutorSchema } from "@/validation/get-tutor";
-import { getXataClient } from "@/src/xata";
-import { error } from "console";
-import { becomeTutorSchema } from "@/validation/become-tutor";
-import { XataFile } from "@xata.io/client";
 import { AddToClassSchema } from "@/validation/add-to-class";
-const xata = getXataClient();
+import { db } from "@/src/db";
+import { classes, students, studentLessonMembership } from "@/src/db/schema";
+import { eq } from "drizzle-orm";
 
 export const addToClass = async (values: any) => {
-  const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
   const validatedFields = AddToClassSchema.safeParse(values);
 
   if (!validatedFields.success) {
@@ -18,52 +14,84 @@ export const addToClass = async (values: any) => {
   }
 
   if (validatedFields.success) {
-    const { Class } = validatedFields.data;
+    try {
+      const { Class } = validatedFields.data;
 
-    const existingClass = await xata.db.classes.read(Class);
-    const inClass = existingClass?.student_ids?.some(
-      (student_id: any) => student_id === values.ID
-    );
-
-    if (!inClass) {
-      const updatedStudentIds = [
-        ...(existingClass?.student_ids || []),
-        values.ID,
-      ];
-
-      const createMembership = existingClass
-        ? await xata.db.student_lesson_membership.create({
-            student: values.ID,
-            classes: Class,
-            tutor: existingClass.tutor,
-          })
-        : null;
-
-      const updateClasses = await xata.db.classes.update(Class, {
-        student_ids: updatedStudentIds,
+      // Get class info
+      const existingClass = await db.query.classes.findFirst({
+        where: eq(classes.id, Class),
       });
-      const existingStudent = await xata.db.students.read(values.ID);
-      const hasSubject =
-        existingStudent?.subjects && existingClass?.subject
-          ? existingStudent?.subjects?.some(
-              (subject_id: any) => subject_id === existingClass.subject
-            )
-          : null;
-      if (!hasSubject && existingClass?.subject) {
-        const updatedSubjectIds = [
-          ...(existingStudent?.subjects || []),
-          existingClass.subject,
-        ];
-        const updateStudent = await xata.db.students.update(values.ID, {
-          subjects: updatedSubjectIds,
-        });
-      }
-    } else {
-      return { error: "Student is already in the class" };
-    }
 
-    return { success: true };
+      if (!existingClass) {
+        return { error: "Class not found!" };
+      }
+
+      // Check if student is already in class
+      const inClass = existingClass.student_ids?.some(
+        (student_id: any) => student_id === values.ID,
+      );
+
+      if (!inClass) {
+        // Add student to class student_ids array
+        const updatedStudentIds = [
+          ...(existingClass.student_ids || []),
+          values.ID,
+        ];
+
+        await db
+          .update(classes)
+          .set({
+            student_ids: updatedStudentIds,
+          })
+          .where(eq(classes.id, Class))
+          .returning();
+
+        // Create membership
+        if (existingClass.tutor_id) {
+          await db
+            .insert(studentLessonMembership)
+            .values({
+              student_id: values.ID,
+              classes_id: Class,
+              tutor_id: existingClass.tutor_id,
+            })
+            .returning();
+        }
+
+        // Get student info
+        const existingStudent = await db.query.students.findFirst({
+          where: eq(students.id, values.ID),
+        });
+
+        // Add class subject to student subjects if not already there
+        if (
+          existingStudent &&
+          existingClass.subject &&
+          !existingStudent.subjects?.includes(existingClass.subject)
+        ) {
+          const updatedSubjects = [
+            ...(existingStudent.subjects || []),
+            existingClass.subject,
+          ];
+
+          await db
+            .update(students)
+            .set({
+              subjects: updatedSubjects,
+            })
+            .where(eq(students.id, values.ID))
+            .returning();
+        }
+      } else {
+        return { error: "Student is already in the class" };
+      }
+
+      return { success: true };
+    } catch (error: any) {
+      console.error("Error adding student to class:", error);
+      return { error: error.message || "An error occurred" };
+    }
   } else {
-    return { error: "Apllication error" };
+    return { error: "Application error" };
   }
 };

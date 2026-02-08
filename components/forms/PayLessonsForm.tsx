@@ -1,26 +1,9 @@
 "use client";
 
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 
 import { generatePaymentSchema } from "@/validation/pay-lessons";
-import { Button } from "../ui/button";
-import CustomAlertDialog from "../custom/CustomAlertDialogue";
-import {
-  Form,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "../ui/form";
-import { FormError } from "../custom/customFormError";
-import { Input } from "../ui/input";
-import { FormSuccess } from "../custom/customFormSuccess";
-import { useState, useTransition, useEffect } from "react";
-import { payLesson } from "@/actions/pay-lesson";
+import { useState, useEffect } from "react";
 import PayLessonsFormInner from "./PayLessonsFormInner";
 
 interface PayLessonsProps {
@@ -45,7 +28,7 @@ export default function PayLessonsForm({ userID }: PayLessonsProps) {
   async function fetchClasses() {
     try {
       const res = await fetch(
-        `${baseUrl}/api/database/parents/getClasses?user_id=${userID}`
+        `${baseUrl}/api/database/parents/getClasses?user_id=${userID}`,
       );
       const data = await res.json();
       if (data.success != true) {
@@ -54,11 +37,11 @@ export default function PayLessonsForm({ userID }: PayLessonsProps) {
       const classes = data.data;
       console.log("Form data:", { classes: data.data });
       const membershipIDs = classes.map(
-        (item: { membership: { id: string } }) => item.membership.id
+        (item: { membership: { id: string } }) => item.membership.id,
       );
       const schema = generatePaymentSchema(membershipIDs);
       const defaultValues = Object.fromEntries(
-        membershipIDs.map((id: any) => [id, "0"])
+        membershipIDs.map((id: any) => [id, 0]),
       );
 
       setFormData({ schema, defaultValues, classes: data.data });

@@ -1,6 +1,4 @@
 // validation/pay-lessons.ts
-import { authConfig } from "@/lib/auth";
-import { getServerSession } from "next-auth";
 import { z } from "zod";
 
 export const generatePaymentSchema = (classIds: string[]) => {

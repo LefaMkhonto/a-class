@@ -49,10 +49,37 @@ export const classesColumns: ColumnDef<classes>[] = [
   {
     accessorKey: "grade",
     header: "Grade",
+    filterFn: (row, columnId, filterValue) => {
+      const grade = row.original.grade;
+
+      if (!filterValue) return true;
+
+      // Convert both to strings and compare
+      return grade.toString().includes(filterValue.toString());
+    },
   },
   {
     accessorKey: "completed_lessons",
     header: "No. Lessons",
+  },
+  {
+    header: "Has Completed Lessons",
+    id: "hasCompletedLessons",
+    cell: () => null,
+    enableHiding: false,
+    filterFn: (row, columnId, filterValue) => {
+      const completedLessons = row.original.completed_lessons;
+
+      if (!filterValue) return true;
+
+      if (filterValue === "hasLessons") {
+        return completedLessons > 0;
+      } else if (filterValue === "noLessons") {
+        return completedLessons === 0;
+      }
+
+      return true;
+    },
   },
   {
     header: "student_names",
@@ -70,6 +97,15 @@ export const classesColumns: ColumnDef<classes>[] = [
             );
           })}
         </div>
+      );
+    },
+    filterFn: (row, columnId, filterValue) => {
+      const students = row.original.student_names;
+
+      if (!filterValue) return true;
+
+      return students.some((student: any) =>
+        student.name?.toLowerCase().includes(filterValue.toLowerCase()),
       );
     },
   },

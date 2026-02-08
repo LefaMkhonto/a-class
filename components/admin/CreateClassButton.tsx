@@ -69,7 +69,7 @@ export default function CreateClassButton({ ID }: createClassProps) {
     async function fetchData() {
       try {
         const subjectRes = await fetch(
-          `${baseUrl}/api/database/subjects/getSubjects`
+          `${baseUrl}/api/database/subjects/getSubjects`,
         );
         const subjectData = await subjectRes.json();
 
@@ -103,9 +103,7 @@ export default function CreateClassButton({ ID }: createClassProps) {
           setSuccess("Successfully created a class");
           setLoading(false);
           setShowSubmit(false);
-          setTimeout(() => {
-            router.refresh();
-          }, 3000);
+          setTimeout(() => window.location.reload(), 3000);
         }
 
         setLoading(false);
@@ -139,6 +137,8 @@ export default function CreateClassButton({ ID }: createClassProps) {
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)}>
               <div className="w-full">
+                <h2 className="text-xl font-semibold mb-4">Create Class</h2>
+
                 <FormField
                   control={form.control}
                   name="Grade"
@@ -150,6 +150,7 @@ export default function CreateClassButton({ ID }: createClassProps) {
                           type="number"
                           placeholder="Enter grade"
                           {...field}
+                          disabled={isPending}
                         />
                       </FormControl>
                       <FormMessage />
@@ -172,13 +173,13 @@ export default function CreateClassButton({ ID }: createClassProps) {
                                 disabled={isPending}
                                 className={cn(
                                   "w-full justify-between",
-                                  !field.value && "text-muted-foreground"
+                                  !field.value && "text-muted-foreground",
                                 )}
                               >
                                 {field.value
                                   ? subjects.find(
                                       (subject: any) =>
-                                        subject.id === field.value
+                                        subject.id === field.value,
                                     )?.label
                                   : "Select Subject..."}
                                 <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -187,7 +188,7 @@ export default function CreateClassButton({ ID }: createClassProps) {
                           </PopoverTrigger>
                           <PopoverContent className="max-w-[300px] carousal:max-w-[400px] sm:max-w-[500px] p-0">
                             <Command>
-                              <CommandInput placeholder="Search class..." />
+                              <CommandInput placeholder="Search subject..." />
                               <CommandEmpty>Loading...</CommandEmpty>
                               <ScrollArea className="h-72 rounded-md">
                                 <CommandGroup>
@@ -205,7 +206,7 @@ export default function CreateClassButton({ ID }: createClassProps) {
                                           "mr-2 h-4 w-4",
                                           field.value === subject.id
                                             ? "opacity-100"
-                                            : "opacity-0"
+                                            : "opacity-0",
                                         )}
                                       />
                                       {subject.label}
@@ -221,11 +222,13 @@ export default function CreateClassButton({ ID }: createClassProps) {
                     </FormItem>
                   )}
                 />
+
                 <FormError message={error} />
                 <FormSuccess message={success} />
+
                 <button
                   type="submit"
-                  className="rounded-sm bg-green-600 hover:bg-green-400 w-full p-2 mt-2 text-white"
+                  className="rounded-sm bg-green-900 hover:bg-green-800 w-full p-2 mt-4 text-white font-medium disabled:opacity-50 disabled:cursor-not-allowed"
                   disabled={isPending}
                   hidden={!showSubmit}
                 >
@@ -236,10 +239,10 @@ export default function CreateClassButton({ ID }: createClassProps) {
           </Form>
           <button
             onClick={closeDialog}
-            className="w-full ring-1 ring-green-600 text-black rounded-sm hover:bg-green-50 p-2 mt-2"
+            className="w-full ring-1 ring-green-900 text-black rounded-sm hover:bg-green-50 p-2 mt-2 disabled:opacity-50 disabled:cursor-not-allowed"
             disabled={isPending}
           >
-            Close
+            Cancel
           </button>
         </CustomAlertDialog>
       </div>

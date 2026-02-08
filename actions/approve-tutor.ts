@@ -1,24 +1,24 @@
 "use server";
 
-import { getXataClient } from "@/src/xata";
-
-const xata = getXataClient();
+import { db } from "@/src/db";
+import { tutors } from "@/src/db/schema";
+import { eq, inArray } from "drizzle-orm";
 
 export const approveTutor = async (values: any) => {
   try {
-    // Ensure values.tutor_ids exists and is an array
+    // Ensure values is an array
     if (!Array.isArray(values)) {
       throw new Error("Invalid tutor_ids provided");
     }
 
-    // Map through tutor_ids and update the status column
-    await Promise.all(
-      values.map(async (tutorId: string) => {
-        await xata.db.tutors.update(tutorId, {
-          applying: false, // Set applying to false
-        });
+    // Update applying to false for all tutors in the array
+    await db
+      .update(tutors)
+      .set({
+        applying: false,
       })
-    );
+      .where(inArray(tutors.id, values))
+      .returning();
 
     return { success: true };
   } catch (err) {

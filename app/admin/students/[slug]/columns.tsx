@@ -8,10 +8,13 @@ import { ColumnDef } from "@tanstack/react-table";
 export type Classes = {
   id: string;
   status: string;
-  subjectLable: string;
+  subject_label: string;
   grade: number;
-  no_lessons_booked: number;
-  no_lessons_comp: number;
+  tutor_name: string;
+  membership: {
+    number_of_lessons_booked: number;
+    number_of_lessons_comp: number;
+  };
 };
 
 export const classesColumns: ColumnDef<Classes>[] = [
@@ -28,8 +31,8 @@ export const classesColumns: ColumnDef<Classes>[] = [
     header: "Grade",
   },
   {
-    accessorKey: "student_name",
-    header: "Students",
+    accessorKey: "tutor_name",
+    header: "Tutor",
   },
   {
     accessorKey: "membership.number_of_lessons_booked",

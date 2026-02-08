@@ -1,45 +1,53 @@
 import { NextResponse } from "next/server";
-import { getXataClient } from "@/src/xata";
-
-const xata = getXataClient();
+import { db } from "@/src/db";
+import { eq, and } from "drizzle-orm";
+import {
+  classes,
+  tutors,
+  profiles,
+  subjects,
+  students,
+  studentLessonMembership,
+} from "@/src/db/schema";
 
 export async function GET(request: Request) {
   try {
-    const ClassesData = await xata.db.classes
-      .select([
-        "id",
-        "grade",
-        "subject",
-        "tutor",
-        "completed_lessons",
-        "student_ids",
-      ])
-      .getAll();
+    const ClassesData = await db.query.classes.findMany();
 
     const updatedClasses = await Promise.all(
-      ClassesData?.map(async (classes: any) => {
-        const tutor = classes.tutor?.id
-          ? await xata.db.tutors.read(classes.tutor.id)
+      ClassesData?.map(async (classItem: any) => {
+        const tutor = classItem.tutor_id
+          ? await db.query.tutors.findFirst({
+              where: eq(tutors.id, classItem.tutor_id),
+            })
           : null;
 
-        const tutorInfo = tutor?.user?.id
-          ? await xata.db.nextauth_users.read(tutor.user.id)
+        const tutorInfo = tutor?.profile_id
+          ? await db.query.profiles.findFirst({
+              where: eq(profiles.id, tutor.profile_id),
+            })
           : null;
 
-        const subjectTitle = classes?.subject
-          ? await xata.db.subjects.read(classes?.subject)
+        const subjectTitle = classItem?.subject
+          ? await db.query.subjects.findFirst({
+              where: eq(subjects.id, classItem.subject),
+            })
           : null;
 
         const student_names = await Promise.all(
-          classes.student_ids?.map(async (student: any) => {
-            const studentTitle = await xata.db.students.read(student);
+          classItem.student_ids?.map(async (studentId: any) => {
+            const studentTitle = await db.query.students.findFirst({
+              where: eq(students.id, studentId),
+            });
 
-            const memberships = await xata.db.student_lesson_membership
-              .filter({
-                student: student,
-                classes: classes.id,
-              })
-              .getAll();
+            const memberships = await db.query.studentLessonMembership.findMany(
+              {
+                where: and(
+                  eq(studentLessonMembership.student_id, studentId),
+                  eq(studentLessonMembership.classes_id, classItem.id),
+                ),
+              },
+            );
 
             let color = "text-red-500"; // Default to red if no memberships found
             if (memberships.length > 0) {
@@ -60,11 +68,11 @@ export async function GET(request: Request) {
               name: " " + studentTitle?.student_name || null,
               color: color,
             };
-          }) || []
+          }) || [],
         );
 
         return {
-          ...classes,
+          ...classItem,
           updatedTutor: tutor,
           student_names,
           tutorInfo,
@@ -72,14 +80,14 @@ export async function GET(request: Request) {
           tutor_name: tutorInfo?.name,
           subjectLable: subjectTitle?.label,
         };
-      })
+      }),
     );
 
     return NextResponse.json({ success: true, data: updatedClasses });
   } catch (error: any) {
     return NextResponse.json(
       { success: false, error: error.message },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

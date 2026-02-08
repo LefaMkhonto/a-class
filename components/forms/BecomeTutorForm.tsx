@@ -10,18 +10,12 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import * as React from "react";
 import { useState, useEffect, useRef, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { Check, ChevronsUpDown } from "lucide-react";
 import AlertDialogue from "@/components/common/AlertDialogue";
 import CustomeAlertDialogContent from "@/components/custom/CustomAlertDialogContent";
@@ -54,6 +48,7 @@ interface becomeTutorProps {
 }
 
 export default function BecomeTutorForm({ userID }: becomeTutorProps) {
+  const router = useRouter();
   const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | undefined>("");
@@ -127,15 +122,6 @@ export default function BecomeTutorForm({ userID }: becomeTutorProps) {
     }
   }
 
-  const convertFileToBase64 = (file: File): Promise<string> => {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.readAsDataURL(file);
-      reader.onload = () => resolve(reader.result as string);
-      reader.onerror = (error) => reject(error);
-    });
-  };
-
   // image management of the image uploaded
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.files && event.target.files[0]) {
@@ -147,19 +133,10 @@ export default function BecomeTutorForm({ userID }: becomeTutorProps) {
   async function onSubmit(values: z.infer<typeof becomeTutorSchema>) {
     setError("");
     setSuccess("");
-    let base64String = "";
-    if (selectedFile != null) {
-      try {
-        base64String = (await convertFileToBase64(selectedFile)).split(",")[1];
-      } finally {
-        setBase64(base64String);
-      }
-    }
 
     const sumbmittedValues = {
       ...values,
       PDFFile: selectedFile,
-      Base64: base64String,
       userID: userID,
     };
     startTransition(async () => {
@@ -167,7 +144,10 @@ export default function BecomeTutorForm({ userID }: becomeTutorProps) {
         setError(data.error);
 
         if (data.success === true) {
-          setSuccess("Successful tutoring application");
+          setSuccess(
+            "Successful tutoring application. We will email you on the status of your application in due time.",
+          );
+          router.push("/");
         }
       });
     });
@@ -175,7 +155,22 @@ export default function BecomeTutorForm({ userID }: becomeTutorProps) {
 
   return (
     <Form {...form}>
-      <div className="flex flex-col justify-center items-center rounded-xl p-4 md:p-6 mx-6 md:mx-12 ring-1 ring-black max-w-[800px] justify-items-center">
+      <div className="flex flex-col justify-center items-center rounded-xl p-6 md:p-8 bg-white shadow-lg border border-gray-200 max-w-[800px] w-full">
+        <div className="mb-6 w-full">
+          <div className="rounded-md bg-green-50 border border-green-200 p-4">
+            <div className="flex items-start">
+              <Info className="h-5 w-5 text-green-600 mt-0.5 mr-3 flex-shrink-0" />
+              <div className="text-sm text-green-800">
+                <p className="font-semibold mb-1">Application Requirements</p>
+                <p>
+                  Please complete all fields below. We're looking for dedicated
+                  tutors who are passionate about education and helping students
+                  succeed.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
         <form
           onSubmit={form.handleSubmit(onSubmit)}
           className="space-y-6 w-full"
@@ -197,12 +192,12 @@ export default function BecomeTutorForm({ userID }: becomeTutorProps) {
                             disabled={isPending}
                             className={cn(
                               "w-full justify-between",
-                              !field.value && "text-muted-foreground"
+                              !field.value && "text-muted-foreground",
                             )}
                           >
                             {field.value
                               ? degrees.find(
-                                  (school: any) => school.value === field.value
+                                  (school: any) => school.value === field.value,
                                 )?.label
                               : "Select degree..."}
                             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -229,7 +224,7 @@ export default function BecomeTutorForm({ userID }: becomeTutorProps) {
                                       "mr-2 h-4 w-4",
                                       field.value === degree.value
                                         ? "opacity-100"
-                                        : "opacity-0"
+                                        : "opacity-0",
                                     )}
                                   />
                                   {degree.label}
@@ -266,12 +261,12 @@ export default function BecomeTutorForm({ userID }: becomeTutorProps) {
                           disabled={isPending}
                           className={cn(
                             "w-full justify-between",
-                            !field.value && "text-muted-foreground"
+                            !field.value && "text-muted-foreground",
                           )}
                         >
                           {field.value
                             ? varsities.find(
-                                (school: any) => school.value === field.value
+                                (school: any) => school.value === field.value,
                               )?.label
                             : "Select varsity..."}
                           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -298,7 +293,7 @@ export default function BecomeTutorForm({ userID }: becomeTutorProps) {
                                     "mr-2 h-4 w-4",
                                     field.value === school.value
                                       ? "opacity-100"
-                                      : "opacity-0"
+                                      : "opacity-0",
                                   )}
                                 />
                                 {school.label}
@@ -398,8 +393,8 @@ export default function BecomeTutorForm({ userID }: becomeTutorProps) {
                                         ])
                                       : field.onChange(
                                           field.value?.filter(
-                                            (value) => value !== subject.id
-                                          )
+                                            (value) => value !== subject.id,
+                                          ),
                                         );
                                   }}
                                 />
@@ -427,7 +422,7 @@ export default function BecomeTutorForm({ userID }: becomeTutorProps) {
               name="MatricResults"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Upload Front Cover of Book</FormLabel>
+                  <FormLabel>Upload your matric results</FormLabel>
                   <FormControl>
                     <Input
                       type="file"
@@ -448,18 +443,13 @@ export default function BecomeTutorForm({ userID }: becomeTutorProps) {
           <FormError message={error} />
           <FormSuccess message={success} />
           <Button
-            className="bg-green-600 hover:bg-green-400 w-full font-bold"
+            className="bg-green-900 hover:bg-green-700 w-full font-bold text-white py-6 text-lg"
             type="submit"
+            disabled={isPending}
           >
-            Submit
+            {isPending ? "Submitting Application..." : "Submit Application"}
           </Button>
         </form>
-        <AlertDialogue open={open} loading={loading}>
-          <CustomeAlertDialogContent
-            title="Thank you for submitting your book"
-            description="We will keep you updated on any potential buyers at your school."
-          />
-        </AlertDialogue>
       </div>
     </Form>
   );

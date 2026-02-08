@@ -43,13 +43,21 @@ export const classesColumns: ColumnDef<classes>[] = [
   {
     accessorKey: "grade",
     header: "Grade",
+    filterFn: (row, columnId, filterValue) => {
+      const grade = row.original.grade;
+
+      if (!filterValue) return true;
+
+      // Convert both to strings and compare
+      return grade.toString().includes(filterValue.toString());
+    },
   },
   {
     accessorKey: "completed_lessons",
     header: "No. Completed Lessons",
   },
   {
-    header: "student_names",
+    header: "Student Names",
     id: "students",
     cell: ({ row }) => {
       const students = row.original;
@@ -64,6 +72,15 @@ export const classesColumns: ColumnDef<classes>[] = [
             );
           })}
         </div>
+      );
+    },
+    filterFn: (row, columnId, filterValue) => {
+      const students = row.original.student_names;
+
+      if (!filterValue) return true;
+
+      return students.some((student: any) =>
+        student.name?.toLowerCase().includes(filterValue.toLowerCase()),
       );
     },
   },

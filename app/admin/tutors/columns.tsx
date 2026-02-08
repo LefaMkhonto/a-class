@@ -68,6 +68,21 @@ export const tutorColumns: ColumnDef<Tutors>[] = [
     header: "Tutor Name",
   },
   {
+    header: "Legend Status",
+    id: "legendStatus",
+    cell: () => null, // Hidden column, only used for filtering
+    enableHiding: false,
+    filterFn: (row, columnId, filterValue) => {
+      const subjects = row.original.subjectLabels;
+
+      // If no filter value, show all
+      if (!filterValue) return true;
+
+      // Check if any subject has the specified color
+      return subjects.some((subject: any) => subject.color === filterValue);
+    },
+  },
+  {
     header: "Subject(s)",
     id: "subjects",
     cell: ({ row }) => {
@@ -83,6 +98,17 @@ export const tutorColumns: ColumnDef<Tutors>[] = [
             );
           })}
         </div>
+      );
+    },
+    filterFn: (row, columnId, filterValue) => {
+      const subjects = row.original.subjectLabels;
+
+      // If no filter value, show all
+      if (!filterValue) return true;
+
+      // Filter by subject name only
+      return subjects.some((subject: any) =>
+        subject.label?.toLowerCase().includes(filterValue.toLowerCase()),
       );
     },
   },

@@ -1,77 +1,176 @@
 "use server";
 
-import { getXataClient } from "@/src/xata";
-import { PayTutorSchema } from "@/validation/pay-tutor";
+import { db } from "@/src/db";
+import { eq, inArray } from "drizzle-orm";
+import {
+  recievedPay,
+  studentLessonMembership,
+  classes,
+  profiles,
+} from "@/src/db/schema";
+import { getTransaction } from "@/src/graphql/queries/get-transaction";
+import { allocationAcceptDelivery } from "@/src/graphql/mutations/allocation-accept-delivery";
+import { allocationStartDelivery } from "@/src/graphql/mutations/allocation-start-delivery";
 
-const xata = getXataClient();
+const LESSON_PRICE = 250;
 
-export const payLesson = async (values: any) => {
-  const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
-  const res = await fetch(
-    `${baseUrl}/api/database/parents/getClasses?user_id=${values.userID}`
-  );
-  const data = await res.json();
-  if (data.success != true) {
-    console.error("Error:", data.error);
-  }
-  const classes = data.data;
+export const payLesson = async (transactionID: string | null | undefined) => {
+  try {
+    if (!transactionID) {
+      return { error: "Transaction ID is required" };
+    }
 
-  classes.map(
-    async (item: {
-      membership: {
-        id: string;
-        number_of_lessons_booked: number;
-        number_of_lessons_comp: number;
-        subject: string;
-        grade: number;
+    let TransactionResults;
+    try {
+      TransactionResults = (await getTransaction({ id: transactionID })) as {
+        transaction: {
+          id: string;
+          parties: Array<any>;
+          title: string;
+          description: string;
+          allocations: Array<any>;
+        };
       };
-    }) => {
-      const membershipId = item.membership.id;
-      const no_lessons = Number(values[membershipId]);
+    } catch (error) {
+      console.error("Error getting transaction:", error);
+      return { error: "Error getting the transaction details" };
+    }
 
-      if (no_lessons > 0) {
-        const payment = await xata.db.recieved_pay.create({
-          amount: no_lessons * 250, // Assuming 250 is the cost per lesson
-          parent: values.userID,
-          subject: item.membership.subject,
-          grade: item.membership.grade,
-          student_name: values.studentName,
-          number_of_lessons_booked: no_lessons,
+    const description = TransactionResults?.transaction?.description;
+    if (!description) {
+      return { error: "No membership data found in transaction" };
+    }
+
+    // Parse membership IDs with lesson counts from format: "id1:count1,id2:count2,id3:count3"
+    const membershipMap = new Map<string, number>();
+
+    description
+      .split(",")
+      .map((item) => item.trim())
+      .filter((item) => item.length > 0)
+      .forEach((item) => {
+        const [id, count] = item.split(":");
+        if (id && count) {
+          membershipMap.set(id.trim(), parseInt(count.trim(), 10));
+        }
+      });
+
+    if (membershipMap.size === 0) {
+      return { error: "No memberships to process" };
+    }
+
+    const membershipIdArray = Array.from(membershipMap.keys());
+
+    const parties = TransactionResults?.transaction?.parties ?? [];
+    const buyer = parties.find((p: any) => p.role === "BUYER");
+
+    const buyerTransactionId = buyer?.details?.tokenId;
+    if (!buyerTransactionId) {
+      return { error: "Buyer information not found in transaction" };
+    }
+
+    // Find the buyer profile by tradesafe token
+    const buyerProfile = await db.query.profiles.findFirst({
+      where: eq(profiles.tradesafe_token, buyerTransactionId),
+    });
+
+    if (!buyerProfile?.id) {
+      return { error: "Buyer profile not found" };
+    }
+
+    const now = new Date();
+    const results = [];
+
+    // Get all requested memberships
+    const allMemberships = await db.query.studentLessonMembership.findMany({
+      where: inArray(studentLessonMembership.id, membershipIdArray),
+    });
+
+    if (allMemberships.length === 0) {
+      return { error: "No memberships found for the provided IDs" };
+    }
+
+    // Process each membership
+    for (const membership of allMemberships) {
+      try {
+        // Get the specific lesson count for this membership
+        const noLessonsPerMembership = membershipMap.get(membership.id) || 0;
+
+        if (noLessonsPerMembership <= 0) {
+          results.push({
+            membershipId: membership.id,
+            error: "Invalid lesson count for this membership",
+          });
+          continue;
+        }
+
+        // Get class info for this membership
+        const classInfo = await db.query.classes.findFirst({
+          where: eq(classes.id, membership.classes_id),
         });
 
-        if (!isNaN(no_lessons)) {
-          await xata.db.student_lesson_membership.update(membershipId, {
-            number_of_lessons_booked:
-              item.membership.number_of_lessons_booked +
-              no_lessons -
-              item.membership.number_of_lessons_comp,
-            number_of_lessons_comp:
-              item.membership.number_of_lessons_comp -
-              item.membership.number_of_lessons_comp, // Reset comp lessons to zero
-          }); //subjtract the number of lessons completed until zero everytime more lesso
-        } else {
-          console.warn(
-            `No valid lesson value found for membership ID: ${membershipId}`
-          );
-          return { error: "Invalid lesson value" };
+        if (!classInfo) {
+          results.push({
+            membershipId: membership.id,
+            error: "Class not found",
+          });
+          continue;
         }
+
+        // Create payment record
+        await db.insert(recievedPay).values({
+          parent_id: buyerProfile.id,
+          subject: classInfo.subject,
+          grade: classInfo.grade || 0,
+          student_id: membership.student_id,
+          number_of_lessons_booked: noLessonsPerMembership,
+          amount: noLessonsPerMembership * LESSON_PRICE,
+          membership_id: membership.id,
+          tradesafe_transaction_token: transactionID,
+          created_at: now.toISOString(),
+          updated_at: now.toISOString(),
+        });
+
+        // Update membership record with correct lesson count
+        await db
+          .update(studentLessonMembership)
+          .set({
+            number_of_lessons_booked:
+              membership.number_of_lessons_booked + noLessonsPerMembership,
+            number_of_lessons_comp: membership.number_of_lessons_comp,
+            updated_at: now.toISOString(),
+          })
+          .where(eq(studentLessonMembership.id, membership.id));
+
+        results.push({
+          membershipId: membership.id,
+          success: true,
+          amount: noLessonsPerMembership * LESSON_PRICE,
+          lessons: noLessonsPerMembership,
+        });
+      } catch (error: any) {
+        results.push({
+          membershipId: membership.id,
+          error: error.message || "Payment processing failed",
+        });
       }
     }
-  );
+    // Confirm the TradeSafe transaction
+    try {
+      await allocationStartDelivery({
+        id: TransactionResults?.transaction?.allocations?.[0]?.id,
+      });
+      await allocationAcceptDelivery({
+        id: TransactionResults?.transaction?.allocations?.[0]?.id,
+      });
+    } catch (error) {
+      console.error("Error confirming TradeSafe transaction:", error);
+      return { error: "Transaction failed." };
+    }
 
-  // if (validatedFields.success) {
-
-  //   // const payment = await xata.db.recieved_pay.create({
-  //   //   amount: Number(Amount),
-  //   //   parent: values.ID,
-  //   // });
-
-  //   // const updatedMemberships = await xata.db.student_lesson_membership.update(
-  //   //   {}
-  //   // );
-
-  return { success: true };
-  // } else {
-  //   return { error: "Apllication error" };
-  // }
+    return { success: true, results };
+  } catch (error: any) {
+    console.error("Error in payLesson:", error);
+    return { error: error.message || "An error occurred" };
+  }
 };

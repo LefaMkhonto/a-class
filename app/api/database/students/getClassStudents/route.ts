@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
-import { getXataClient } from "@/src/xata";
-import { sub } from "date-fns";
-
-const xata = getXataClient();
+import { db } from "@/src/db";
+import { eq } from "drizzle-orm";
+import { classes, students } from "@/src/db/schema";
 
 export async function GET(request: Request) {
   try {
@@ -15,13 +14,17 @@ export async function GET(request: Request) {
         { status: 400 }
       );
     }
-    const cls = await xata.db.classes.read(class_id);
+    const cls = await db.query.classes.findFirst({
+      where: eq(classes.id, class_id),
+    });
     const students_ids = cls?.student_ids;
 
     const updatedStudents = await Promise.all(
       students_ids?.length
         ? students_ids?.map(async (student_id: any) => {
-            const student = await xata.db.students.read(student_id);
+            const student = await db.query.students.findFirst({
+              where: eq(students.id, student_id),
+            });
 
             return { id: student_id, student_name: student?.student_name };
           })

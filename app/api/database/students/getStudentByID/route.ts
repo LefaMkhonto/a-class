@@ -1,76 +1,121 @@
 import { NextResponse } from "next/server";
-import { getXataClient } from "@/src/xata";
-import { sub } from "date-fns";
-
-const xata = getXataClient();
+import { db } from "@/src/db";
+import { eq } from "drizzle-orm";
+import {
+  students,
+  profiles,
+  studentLessonMembership,
+  classes,
+  subjects,
+  tutors,
+  schools,
+} from "@/src/db/schema";
 
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
-    const user_id = searchParams.get("user_id");
+    const student_id = searchParams.get("student_id");
 
-    if (!user_id) {
+    if (!student_id) {
       return NextResponse.json(
-        { success: false, error: "User ID is required" },
-        { status: 400 }
+        { success: false, error: "Student ID is required" },
+        { status: 400 },
       );
     }
 
-    const parent = await xata.db.nextauth_users.read(user_id);
+    // Get the student data
+    const student = await db.query.students.findFirst({
+      where: eq(students.id, student_id),
+    });
 
-    const students = await xata.db.students
-      .filter({
-        user: user_id,
-      })
-      .getAll();
+    if (!student) {
+      return NextResponse.json(
+        { success: false, error: "Student not found" },
+        { status: 404 },
+      );
+    }
 
-    const updatedStudents = await Promise.all(
-      students?.map(async (student: any) => {
-        const memberships = await xata.db.student_lesson_membership
-          .filter({ student: student.id })
-          .getAll();
+    // Get the school label for the student's school identifier
+    if (student.school) {
+      const studentSchool = await db.query.schools.findFirst({
+        where: eq(schools.value, student.school),
+      });
+      student.school = studentSchool?.label || student.school;
+    }
 
-        const updatedMemberships = await Promise.all(
-          memberships.map(async (membership: any) => {
-            const cls = await xata.db.classes.read(membership.classes);
-            const subject = cls?.subject
-              ? await xata.db.subjects.read(cls?.subject)
-              : null;
-            let status = "Awaiting payment";
-            if (
-              membership.number_of_lessons_booked >
-              membership.number_of_lessons_comp
-            ) {
-              status = "In class";
-            }
+    // Get the parent profile data
+    const parent = await db.query.profiles.findFirst({
+      where: eq(profiles.id, student.profile_id),
+    });
 
-            return {
-              membership,
-              cls,
-              subject,
-              studentInfo: student,
-              student_name: student.student_name,
-              grade: cls?.grade,
-              subject_label: subject?.label,
-              student_id: student.id,
-              status: status,
-            };
-          })
-        );
+    // Get all memberships for this student
+    const memberships = await db.query.studentLessonMembership.findMany({
+      where: eq(studentLessonMembership.student_id, student_id),
+    });
 
-        return updatedMemberships;
-      })
+    // Fetch full details for each membership
+    const updatedMemberships = await Promise.all(
+      memberships.map(async (membership: any) => {
+        const cls = await db.query.classes.findFirst({
+          where: eq(classes.id, membership.classes_id),
+        });
+
+        const subject = cls?.subject
+          ? await db.query.subjects.findFirst({
+              where: eq(subjects.id, cls.subject),
+            })
+          : null;
+
+        // Get tutor information
+        const tutor = cls?.tutor_id
+          ? await db.query.tutors.findFirst({
+              where: eq(tutors.id, cls.tutor_id),
+            })
+          : null;
+
+        // Get tutor profile for full name
+        const tutorProfile = tutor
+          ? await db.query.profiles.findFirst({
+              where: eq(profiles.id, tutor.profile_id),
+            })
+          : null;
+
+        let status = "Awaiting payment";
+        if (
+          membership.number_of_lessons_booked >
+          membership.number_of_lessons_comp
+        ) {
+          status = "In class";
+        }
+
+        return {
+          id: cls?.id,
+          status: status,
+          subject_label: subject?.label,
+          grade: cls?.grade,
+          tutor_name: tutorProfile
+            ? `${tutorProfile.name} ${tutorProfile.surname}`
+            : "N/A",
+          membership: {
+            number_of_lessons_booked: membership.number_of_lessons_booked,
+            number_of_lessons_comp: membership.number_of_lessons_comp,
+          },
+        };
+      }),
     );
-    const flattenedMemberships = updatedStudents.flat();
 
     return NextResponse.json({
       success: true,
-      data: { parent, flattenedMemberships },
+      data: {
+        student,
+        parent,
+        flattenedMemberships: updatedMemberships,
+      },
     });
   } catch (error: any) {
     return NextResponse.json(
       { success: false, error: error.message },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

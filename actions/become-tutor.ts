@@ -1,15 +1,16 @@
 "use server";
 
 import * as z from "zod";
-import { getTutorSchema } from "@/validation/get-tutor";
-import { getXataClient } from "@/src/xata";
-import { error } from "console";
 import { becomeTutorSchema } from "@/validation/become-tutor";
-import { XataFile } from "@xata.io/client";
-const xata = getXataClient();
+import { db } from "@/src/db";
+import { tutors } from "@/src/db/schema";
+import { eq } from "drizzle-orm";
+import {
+  uploadFileToSupabase,
+  deleteFileFromSupabase,
+} from "@/src/lib/storage";
 
 export const becomeTutor = async (values: any) => {
-  const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
   const validatedFields = becomeTutorSchema.safeParse(values);
 
   if (!validatedFields.success) {
@@ -20,53 +21,82 @@ export const becomeTutor = async (values: any) => {
     const { Degree, Varsity, StateOfStudy, Subject, MatricResults } =
       validatedFields.data;
 
-    const existingTutorApplication = await xata.db.tutors
-      .filter({
-        user: values.userID,
-      })
-      .getFirst();
-
-    if (!existingTutorApplication) {
-      const becomeTutor = await xata.db.tutors.create({
-        degree: Degree,
-        status: "applying",
-        state_of_study: StateOfStudy,
-        subjects: Subject,
-        varsity: Varsity,
-        matric_results: {
-          name: values.PDFFile.name,
-          mediaType: values.PDFFile.type,
-          base64Content: values.Base64,
-        },
-        user: values.userID,
+    try {
+      // Check if tutor application already exists
+      const existingTutorApplication = await db.query.tutors.findFirst({
+        where: eq(tutors.profile_id, values.userID),
       });
-    } else if (
-      existingTutorApplication &&
-      existingTutorApplication.status === "applying"
-    ) {
-      const updateTutor = await xata.db.tutors.update(
-        existingTutorApplication.id,
-        {
-          status: "applying",
-          degree: Degree,
-          state_of_study: StateOfStudy,
-          subjects: Subject,
-          varsity: Varsity,
-          matric_results: {
-            name: values.PDFFile.name,
-            mediaType: values.PDFFile.type,
-            base64Content: values.Base64,
-          },
-        }
-      );
-    } else {
-      return {
-        error: "You area already a tutor",
-      };
-    }
 
-    return { success: true };
+      // Upload PDF file to Supabase Storage
+      let matricResultsUrl: string | null = null;
+      if (values.PDFFile) {
+        try {
+          // Delete old matric results file if resubmitting and it exists
+          if (existingTutorApplication?.matric_results) {
+            try {
+              await deleteFileFromSupabase(
+                existingTutorApplication.matric_results,
+              );
+            } catch (deleteError) {
+              console.warn(
+                "Warning: Failed to delete old matric results file:",
+                deleteError,
+              );
+              // Continue with upload even if deletion fails
+            }
+          }
+
+          matricResultsUrl = await uploadFileToSupabase(
+            values.PDFFile,
+            `matric-results-${values.userID}-${Date.now()}.pdf`,
+            values.userID,
+          );
+        } catch (uploadError) {
+          console.error("File upload error:", uploadError);
+          return { error: "Failed to upload PDF file" };
+        }
+      }
+
+      if (!existingTutorApplication) {
+        // Create new tutor application
+        await db
+          .insert(tutors)
+          .values({
+            profile_id: values.userID,
+            degree: Degree,
+            applying: true,
+            state_of_study: StateOfStudy,
+            subjects: Array.isArray(Subject) ? Subject : [Subject],
+            varsity: Varsity,
+            matric_results: matricResultsUrl,
+          })
+          .returning();
+      } else if (existingTutorApplication.applying === true) {
+        // Update existing application
+        await db
+          .update(tutors)
+          .set({
+            applying: true,
+            degree: Degree,
+            state_of_study: StateOfStudy,
+            subjects: Array.isArray(Subject) ? Subject : [Subject],
+            varsity: Varsity,
+            matric_results: matricResultsUrl,
+          })
+          .where(eq(tutors.id, existingTutorApplication.id))
+          .returning();
+      } else {
+        return {
+          error: "You are already a tutor",
+        };
+      }
+
+      return { success: true };
+    } catch (error: any) {
+      console.error("Error in becomeTutor:", error);
+      return { error: error.message || "An error occurred" };
+    }
   } else {
-    return { error: "Apllication error" };
+    return { error: "Application error" };
   }
 };

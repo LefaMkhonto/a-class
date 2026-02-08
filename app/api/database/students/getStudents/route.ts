@@ -1,62 +1,69 @@
 import { NextResponse } from "next/server";
-import { getXataClient } from "@/src/xata";
-
-const xata = getXataClient();
+import { db } from "@/src/db";
+import { eq, and } from "drizzle-orm";
+import {
+  students,
+  subjects,
+  classes,
+  studentLessonMembership,
+  schools,
+} from "@/src/db/schema";
 
 export async function GET(request: Request) {
   try {
-    const studentsData = await xata.db.students
-      .select([
-        "id",
-        "subjects",
-        "school",
-        "student_name",
-        "applying",
-        "user.id",
-      ])
-      .getAll();
+    const studentsData = await db.query.students.findMany();
 
-    let status = "enrolled";
     const updatedStudents = await Promise.all(
       studentsData?.map(async (student: any) => {
+        const status = student.applying === true ? "applying" : "enrolled";
+        // Get school label
+        let schoolTitle = null;
+        if (student.school) {
+          const schoolData = await db.query.schools.findFirst({
+            where: eq(schools.value, student.school),
+          });
+          schoolTitle = schoolData?.label || student.school;
+        }
         const subjectLabels = await Promise.all(
-          student.subjects?.map(async (subject: any) => {
-            const subjectTitle = await xata.db.subjects.read(subject);
-            const classes = await xata.db.classes
-              .filter({
-                subject: subject,
-                grade: student.grade,
-              })
-              .getAll();
+          student.subjects?.map(async (subjectId: any) => {
+            const subjectTitle = await db.query.subjects.findFirst({
+              where: eq(subjects.id, subjectId),
+            });
 
-            const memberships = await xata.db.student_lesson_membership
-              .filter({
-                student: student.id,
-              })
-              .getAll();
+            const classesForSubject = await db.query.classes.findMany({
+              where: eq(classes.subject, subjectId),
+            });
+
+            const memberships = await db.query.studentLessonMembership.findMany(
+              {
+                where: eq(studentLessonMembership.student_id, student.id),
+              },
+            );
 
             const isAssigned = await Promise.all(
-              classes.map(async (lesson: any) => {
+              classesForSubject.map(async (lesson: any) => {
                 const matchedStudent = Array.isArray(lesson.student_ids)
                   ? lesson.student_ids.some(
-                      (student_id: any) => student_id === student.id
+                      (student_id: any) => student_id === student.id,
                     )
                   : false;
-                const membership = await xata.db.student_lesson_membership
-                  .filter({
-                    classes: lesson.id,
-                    student: student.id,
-                  })
-                  .getFirst();
+                const membership =
+                  await db.query.studentLessonMembership.findFirst({
+                    where: and(
+                      eq(studentLessonMembership.classes_id, lesson.id),
+                      eq(studentLessonMembership.student_id, student.id),
+                    ),
+                  });
                 return { matchedStudent, membership };
-              })
+              }),
             );
 
             const filteredAssigned = isAssigned.filter(
-              (item) => item.matchedStudent
+              (item) => item.matchedStudent,
             );
 
             let color;
+            let grade = null;
 
             if (filteredAssigned.length > 0 && filteredAssigned[0].membership) {
               if (
@@ -68,10 +75,16 @@ export async function GET(request: Request) {
               } else {
                 color = "text-blue-500";
               }
+              // Get the grade from the assigned class
+              const assignedClass = classesForSubject.find(
+                (cls: any) =>
+                  Array.isArray(cls.student_ids) &&
+                  cls.student_ids.some((sid: any) => sid === student.id),
+              );
+              grade = assignedClass?.grade || null;
             } else {
               if (student.applying === true) {
                 color = "text-black";
-                status = "applying";
               } else {
                 color = "text-red-500";
               }
@@ -81,18 +94,19 @@ export async function GET(request: Request) {
               id: subjectTitle?.id,
               label: " " + subjectTitle?.label || null,
               color: color,
+              grade: grade,
             };
-          }) || []
+          }) || [],
         );
-        return { ...student, subjectLabels, status };
-      })
+        return { ...student, school: schoolTitle, subjectLabels, status };
+      }),
     );
 
     return NextResponse.json({ success: true, data: updatedStudents });
   } catch (error: any) {
     return NextResponse.json(
       { success: false, error: error.message },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

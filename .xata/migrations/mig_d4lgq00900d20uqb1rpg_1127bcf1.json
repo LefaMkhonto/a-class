@@ -1,0 +1,16 @@
+{
+  "id": "mig_d4lgq00900d20uqb1rpg",
+  "parentID": "mig_d4lgpoud6l422rke0hag",
+  "checksum": "1:1127bcf17ade0cb4d0d12e9e5c8f938158138a2394afd57c2b0a7de5a48a746c",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "last_paid_amount",
+          "type": "int"
+        },
+        "table": "tutors"
+      }
+    }
+  ]
+}

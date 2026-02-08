@@ -18,11 +18,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema } from "@/validation/login";
 import { useTransition, useState } from "react";
 import { validateLogin } from "@/actions/login";
-import { signIn } from "next-auth/react";
 import { FormError } from "../custom/customFormError";
 import { FormSuccess } from "../custom/customFormSuccess";
 import { useRouter, useSearchParams } from "next/navigation";
-import { generateVerificationToken } from "@/lib/tokens";
 
 import { Eye } from "lucide-react";
 import { EyeOff } from "lucide-react";
@@ -50,21 +48,9 @@ export default function LoginForm() {
     startTransition(async () => {
       const validationResponse = await validateLogin(values);
 
-      if (validationResponse.success === "Confirmation email sent") {
-        setSuccess(validationResponse.success);
-      } else if (validationResponse.success) {
-        const signinResponse = await signIn("credentials", {
-          email: validationResponse.email,
-          password: validationResponse.password,
-          redirect: false,
-        });
-
-        if (signinResponse && !signinResponse.error) {
-          setSuccess("Successful login");
-          router.push("/");
-        } else {
-          setError("Invalid credentials");
-        }
+      if (validationResponse.success) {
+        setSuccess("Successful login");
+        router.push("/");
       } else {
         setError(validationResponse.error || "Validation failed");
       }

@@ -2,12 +2,10 @@
 
 import * as z from "zod";
 import { getTutorSchema } from "@/validation/get-tutor";
-import { getXataClient } from "@/src/xata";
-import { error } from "console";
-const xata = getXataClient();
+import { db } from "@/src/db";
+import { students } from "@/src/db/schema";
 
 export const getTutor = async (values: any) => {
-  const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
   const validatedFields = getTutorSchema.safeParse(values);
 
   if (!validatedFields.success) {
@@ -18,45 +16,30 @@ export const getTutor = async (values: any) => {
     const { LessonEmail, StudentName, School, Subject, StartDate } =
       validatedFields.data;
 
-    const existingStudentApplication = await xata.db.students
-      .filter({
-        user: values.userID,
-      })
-      .getFirst();
+    try {
+      const now = new Date();
 
-    if (!existingStudentApplication) {
-      const createStudent = await xata.db.students.create({
-        email_for_lesson: LessonEmail.toLowerCase(),
-        subjects: Subject,
-        school: School,
-        start_date: StartDate,
-        student_name: StudentName,
-        user: values.userID,
-      });
-    } else {
-      const updateStudent = await xata.db.students.update(
-        existingStudentApplication.id,
-        {
+      await db
+        .insert(students)
+        .values({
           email_for_lesson: LessonEmail.toLowerCase(),
-          subjects: Subject,
+          subjects: Array.isArray(Subject) ? Subject : [Subject],
           school: School,
-          start_date: StartDate,
           student_name: StudentName,
-          user: values.userID,
-        }
-      );
-    }
+          profile_id: values.userID,
+          created_at: now.toISOString(),
+          updated_at: now.toISOString(),
+        })
+        .returning();
 
-    // const res = await fetch(
-    //   `${baseUrl}/api/database/tutors/getTutor?email=${LessonEmail.toLowerCase()}&name=${StudentName}&school=${School}&subjects=${Subject}&date=${StartDate}`
-    // );
-    // const data = await res.json();
-    // if (data.success != true) {
-    //   console.error("Error:", data.error);
-    //   return { error: "Application error" };
-    // }
-    return { success: true };
+      //send an email confirming we have received their application
+
+      return { success: true };
+    } catch (error: any) {
+      console.error("Error creating student:", error);
+      return { error: error.message || "An error occurred" };
+    }
   } else {
-    return { error: "Apllication error" };
+    return { error: "Application error" };
   }
 };
