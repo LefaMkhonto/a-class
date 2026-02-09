@@ -7,7 +7,7 @@ export async function POST(request: Request) {
   try {
     const { firstName, email } = await request.json();
     const data = await resend.emails.send({
-      from: "A-Class <admin@pagepeddle.co.za>",
+      from: "A-Class <aclass@pagepeddle.co.za>",
       to: [email],
       subject: "Welcome to A-Class!",
       react: WelcomeEmail({

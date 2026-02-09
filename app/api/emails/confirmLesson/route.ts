@@ -9,7 +9,7 @@ export async function POST(request: Request) {
 
     const emailPromises = emails.map((email: string, index: number) =>
       resend.emails.send({
-        from: "A-Class Tutoring <admin@pagepeddle.co.za>",
+        from: "A-Class Tutoring <aclass@pagepeddle.co.za>",
         to: [email],
         subject: "Lesson attendance confirmed",
         react: ConfirmLessonEmail({

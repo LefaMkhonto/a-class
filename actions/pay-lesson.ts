@@ -136,8 +136,10 @@ export const payLesson = async (transactionID: string | null | undefined) => {
           .update(studentLessonMembership)
           .set({
             number_of_lessons_booked:
-              membership.number_of_lessons_booked + noLessonsPerMembership,
-            number_of_lessons_comp: membership.number_of_lessons_comp,
+              membership.number_of_lessons_booked -
+              membership.number_of_lessons_comp +
+              noLessonsPerMembership,
+            number_of_lessons_comp: 0,
             updated_at: now.toISOString(),
           })
           .where(eq(studentLessonMembership.id, membership.id));

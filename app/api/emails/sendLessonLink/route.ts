@@ -36,7 +36,7 @@ export async function POST(request: Request) {
       // Send generic emails if no student names provided
       const emailPromises = emails.map((email: string) =>
         resend.emails.send({
-          from: "A-Class Tutoring <admin@a-class.co.za>",
+          from: "A-Class Tutoring <aclass@a-class.co.za>",
           to: [email],
           subject: "Your lesson link is ready!",
           react: LessonLinkEmail({

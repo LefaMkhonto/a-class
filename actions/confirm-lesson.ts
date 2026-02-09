@@ -13,6 +13,8 @@ import {
 } from "@/src/db/schema";
 import { eq, and } from "drizzle-orm";
 
+const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
+
 export const confirmLesson = async (values: any) => {
   const validatedFields = confirmLessonSchema.safeParse(values);
 
@@ -69,6 +71,15 @@ export const confirmLesson = async (values: any) => {
 
       const numericGrade = Number(classInfo.grade);
 
+      // Get subject label once
+      let subjectLabel = classInfo.subject;
+      if (classInfo.subject) {
+        const subject = await db.query.subjects.findFirst({
+          where: eq(subjects.id, classInfo.subject),
+        });
+        subjectLabel = subject?.label || classInfo.subject;
+      }
+
       // Process each student
       await Promise.all(
         Students.map(async (studentId: string) => {
@@ -120,6 +131,40 @@ export const confirmLesson = async (values: any) => {
               })
               .where(eq(studentLessonMembership.id, membership.id))
               .returning();
+
+            const totalBooked = membership.number_of_lessons_booked || 0;
+            const totalCompleted = (membership.number_of_lessons_comp || 0) + 1;
+            const remainingLessons = totalBooked - totalCompleted;
+
+            if (student.email_for_lesson) {
+              if (remainingLessons === 1) {
+                await fetch(`${baseUrl}/api/emails/lessonsAlmostComplete`, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    email: student.email_for_lesson,
+                    studentName: student.student_name || "Student",
+                    subject: subjectLabel,
+                    tutorName: tutorInfo?.name,
+                    grade: numericGrade,
+                  }),
+                });
+              }
+
+              if (remainingLessons === 0) {
+                await fetch(`${baseUrl}/api/emails/lessonsComplete`, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    email: student.email_for_lesson,
+                    studentName: student.student_name || "Student",
+                    subject: subjectLabel,
+                    tutorName: tutorInfo?.name,
+                    grade: numericGrade,
+                  }),
+                });
+              }
+            }
           } catch (error) {
             console.error(`Error processing student ${studentId}:`, error);
           }
@@ -138,16 +183,7 @@ export const confirmLesson = async (values: any) => {
       });
 
       if (studentEmails.length > 0) {
-        // Get subject label
-        let subjectLabel = classInfo.subject;
-        if (classInfo.subject) {
-          const subject = await db.query.subjects.findFirst({
-            where: eq(subjects.id, classInfo.subject),
-          });
-          subjectLabel = subject?.label || classInfo.subject;
-        }
-
-        await fetch(`http://localhost:3000/api/emails/confirmLesson`, {
+        await fetch(`${baseUrl}/api/emails/confirmLesson`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
