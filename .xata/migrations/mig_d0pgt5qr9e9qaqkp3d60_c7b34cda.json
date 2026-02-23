@@ -1,0 +1,19 @@
+{
+  "id": "mig_d0pgt5qr9e9qaqkp3d60",
+  "parentID": "mig_d0pgr92r9e9qaqkp3d50",
+  "checksum": "1:c7b34cda987e5b60ef2b6c9d0e370af69aa816c3d052c90891212630298670eb",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "parent",
+          "type": "link",
+          "link": {
+            "table": "nextauth_users"
+          }
+        },
+        "table": "lessons"
+      }
+    }
+  ]
+}

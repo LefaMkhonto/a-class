@@ -1,0 +1,16 @@
+{
+  "id": "mig_cvr3ajl1cltn5mtpouf0",
+  "parentID": "mig_cvr3a5d1cltn5mtpoue0",
+  "checksum": "1:055114b2738fc3d8063d4109b6b8c7a80caf4c2a2330d72b5bfa9ccf66ffbdd8",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "paid_amount",
+          "type": "int"
+        },
+        "table": "classes"
+      }
+    }
+  ]
+}

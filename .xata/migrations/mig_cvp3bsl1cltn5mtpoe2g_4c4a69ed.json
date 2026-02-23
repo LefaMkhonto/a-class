@@ -1,0 +1,16 @@
+{
+  "id": "mig_cvp3bsl1cltn5mtpoe2g",
+  "parentID": "mig_cvp3bll1cltn5mtpoe1g",
+  "checksum": "1:4c4a69eddcdb125711dcc93488d973ea3d45d2f261169ffc7c0794ced49c6ccc",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "student_ids",
+          "type": "multiple"
+        },
+        "table": "classes"
+      }
+    }
+  ]
+}

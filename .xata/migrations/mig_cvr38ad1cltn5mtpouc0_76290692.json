@@ -1,0 +1,14 @@
+{
+  "id": "mig_cvr38ad1cltn5mtpouc0",
+  "parentID": "mig_cvr2o2dfchh2dtob8hc0",
+  "checksum": "1:7629069277f9f28abfdf09de4a083763d9468c98ee1712667e539a5d995e28b8",
+  "operations": [
+    {
+      "renameColumn": {
+        "newName": "recieved_amount",
+        "oldName": "amount",
+        "table": "student_lesson_membership"
+      }
+    }
+  ]
+}

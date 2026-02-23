@@ -1,0 +1,18 @@
+{
+  "id": "mig_d10s9car9e9qaqkp4t30",
+  "parentID": "mig_d10s83qr9e9qaqkp4t20",
+  "checksum": "1:66fa92bec2993fefe00b32cff4bd80db5dba0764a9a1b0f322c5a141847f573b",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "applying",
+          "type": "bool",
+          "notNull": true,
+          "defaultValue": "true"
+        },
+        "table": "tutors"
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "mig_d10rq3qdo80pli9qrfbg",
+  "parentID": "mig_d10rpp2do80pli9qrfag",
+  "checksum": "1:4ac8f5ec7914eec9d06715789bb4c2798793dd14f20ccd6a329782d880fde0c4",
+  "operations": [
+    {
+      "removeColumn": {
+        "column": "status",
+        "table": "tutors"
+      }
+    }
+  ]
+}

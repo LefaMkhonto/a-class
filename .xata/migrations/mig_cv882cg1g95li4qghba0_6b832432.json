@@ -1,0 +1,14 @@
+{
+  "id": "mig_cv882cg1g95li4qghba0",
+  "parentID": "mig_cv8823kld6k2hsabcci0",
+  "checksum": "1:6b832432630ac3d81dbfd3c654ceb668e0dbf3fa4f2482905581569805e6370d",
+  "operations": [
+    {
+      "renameColumn": {
+        "newName": "admin",
+        "oldName": "admi",
+        "table": "nextauth_users"
+      }
+    }
+  ]
+}

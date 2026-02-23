@@ -1,0 +1,16 @@
+{
+  "id": "mig_cv3bpg066mqp0v06gamg",
+  "parentID": "mig_cv3bos866mqp0v06galg",
+  "checksum": "1:acaec71ff5a8c89e0a9399bc9d0d5356560e00602f0a34162cca7f2373dec01e",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "student_rating",
+          "type": "text"
+        },
+        "table": "lessons"
+      }
+    }
+  ]
+}

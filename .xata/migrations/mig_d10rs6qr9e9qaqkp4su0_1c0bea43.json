@@ -1,0 +1,13 @@
+{
+  "id": "mig_d10rs6qr9e9qaqkp4su0",
+  "parentID": "mig_d10rrvir9e9qaqkp4st0",
+  "checksum": "1:1c0bea4336361eb5cec706efc484ccb8eda023cd4f0089267c037df160cbef8c",
+  "operations": [
+    {
+      "removeColumn": {
+        "column": "applying",
+        "table": "tutors"
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "mig_d0maer2unsp1bris7okg",
+  "parentID": "mig_d0maemqunsp1bris7ojg",
+  "checksum": "1:7423b6ca9fe4a6b80fb50a0d8e5f63c38df84e40a1a083f9d5d1cee3d72b17e4",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "completed_lessons",
+          "type": "int",
+          "notNull": true,
+          "defaultValue": "0"
+        },
+        "table": "payments"
+      }
+    }
+  ]
+}

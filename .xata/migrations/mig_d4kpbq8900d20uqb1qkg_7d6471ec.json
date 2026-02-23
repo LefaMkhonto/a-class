@@ -1,0 +1,17 @@
+{
+  "id": "mig_d4kpbq8900d20uqb1qkg",
+  "parentID": "mig_d4kpbk18e79vo3r0l25g",
+  "checksum": "1:7d6471ecc226be75c5099f05b374e19f013e93ad78504e71a686dc9729bee0e7",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "phone_number",
+          "type": "int",
+          "unique": true
+        },
+        "table": "nextauth_users"
+      }
+    }
+  ]
+}

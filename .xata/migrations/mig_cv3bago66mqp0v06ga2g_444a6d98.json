@@ -1,0 +1,12 @@
+{
+  "id": "mig_cv3bago66mqp0v06ga2g",
+  "parentID": "mig_cv3b3pd2t0po8jv9t2e0",
+  "checksum": "1:444a6d98deca816cb7911164acc201a40c1678a1049437ea20ee9140a1e31aca",
+  "operations": [
+    {
+      "addTable": {
+        "table": "tutors"
+      }
+    }
+  ]
+}

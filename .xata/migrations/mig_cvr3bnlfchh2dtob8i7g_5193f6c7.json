@@ -1,0 +1,18 @@
+{
+  "id": "mig_cvr3bnlfchh2dtob8i7g",
+  "parentID": "mig_cvr3ajl1cltn5mtpouf0",
+  "checksum": "1:5193f6c7ce56c92c3dab770edefa581339f8d538febf3eaa5ccb920f86f2be13",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "pay_date",
+          "type": "datetime",
+          "notNull": true,
+          "defaultValue": "now"
+        },
+        "table": "classes"
+      }
+    }
+  ]
+}

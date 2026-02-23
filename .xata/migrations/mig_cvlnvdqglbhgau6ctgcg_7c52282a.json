@@ -1,0 +1,13 @@
+{
+  "id": "mig_cvlnvdqglbhgau6ctgcg",
+  "parentID": "mig_cvldlqdfchh2dtob701g",
+  "checksum": "1:7c52282ae984de5b082b66292c6d34ccf69a0752dce01c552044246d44142389",
+  "operations": [
+    {
+      "removeColumn": {
+        "column": "faculty",
+        "table": "tutors"
+      }
+    }
+  ]
+}

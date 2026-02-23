@@ -1,0 +1,16 @@
+{
+  "id": "mig_cvp3bll1cltn5mtpoe1g",
+  "parentID": "mig_cvp2q0vo1tkgc98jh1h0",
+  "checksum": "1:1ba0b55c413b371ff11e4901f5133670d7696e944410e03fa50dda0b7bd90f37",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "grade",
+          "type": "int"
+        },
+        "table": "classes"
+      }
+    }
+  ]
+}

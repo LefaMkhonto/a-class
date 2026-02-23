@@ -1,0 +1,19 @@
+{
+  "id": "mig_d0fg88ido80pli9qnh1g",
+  "parentID": "mig_d0fg832do80pli9qnh0g",
+  "checksum": "1:801c42e8269009077a3fcbf1a3d50592193d7ac19e12595df9a111ce496bd4f6",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "tutor",
+          "type": "link",
+          "link": {
+            "table": "tutors"
+          }
+        },
+        "table": "payments"
+      }
+    }
+  ]
+}

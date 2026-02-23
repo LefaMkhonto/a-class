@@ -1,0 +1,19 @@
+{
+  "id": "mig_d0ljdqaunsp1bris7j40",
+  "parentID": "mig_d0fj7oar9e9qaqkp148g",
+  "checksum": "1:8b50c92106d0a5e1859311547fa1654f1e3d5fe34867383cd15080ecb60ca784",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "parent",
+          "type": "link",
+          "link": {
+            "table": "nextauth_users"
+          }
+        },
+        "table": "recieved_pay"
+      }
+    }
+  ]
+}

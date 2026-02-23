@@ -1,0 +1,16 @@
+{
+  "id": "mig_cv3bj9g66mqp0v06gac0",
+  "parentID": "mig_cv3bin866mqp0v06gab0",
+  "checksum": "1:4e90318d7cbae59cb9f0c11062e13bf5c77628fb74ea337bc5ed24833e25ea41",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "value",
+          "type": "text"
+        },
+        "table": "varsity"
+      }
+    }
+  ]
+}

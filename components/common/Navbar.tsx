@@ -13,7 +13,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  // DropdownMenuSeparator,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
   DropdownMenuSub,
   DropdownMenuSubContent,
@@ -21,7 +21,7 @@ import {
   DropdownMenuPortal,
 } from "@/components/ui/dropdown-menu";
 
-export default function Navbar() {
+export default function Navbar(props: any) {
   return (
     <div className="w-full filter ">
       <nav className="h-[100px] bg-white w-full sticky top-0 flex justify-between items-center">
@@ -68,44 +68,6 @@ export default function Navbar() {
               <Menu />
             </DropdownMenuTrigger>
             <DropdownMenuContent>
-              {/* <DropdownMenuSub>
-                <DropdownMenuSubTrigger>
-                  Payment Information:
-                </DropdownMenuSubTrigger>
-                <DropdownMenuPortal>
-                  <DropdownMenuSubContent>
-                    <div>
-                      <p className="text-gray-900 mt-1">
-                        <span className="font-bold">Account Number:</span>{" "}
-                        62818983901
-                      </p>
-                      <p className="text-gray-900 mt-1">
-                        <span className="font-bold">Branch Code:</span> 250655
-                      </p>
-                      <p className="text-gray-900 mt-1">
-                        <span className="font-bold">Bank:</span> FNB/RMB
-                      </p>
-                      <p className="text-gray-900 mt-1">
-                        <span className="font-bold">Reference:</span> *The
-                        students name
-                      </p>
-                      <p className="text-gray-900 mt-1 font-bold">
-                        Email POP to:
-                      </p>
-                      <p className="mt-2 font-medium text-green-900 items-center justify-center">
-                        <a
-                          href="mailto:aclasstut@gmail.com"
-                          className=" hover:underline"
-                        >
-                          aclasstut@gmail.com
-                        </a>
-                      </p>
-                    </div>
-                  </DropdownMenuSubContent>
-                </DropdownMenuPortal>
-              </DropdownMenuSub> */}
-
-              {/* <DropdownMenuSeparator /> */}
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger>Contact us:</DropdownMenuSubTrigger>
                 <DropdownMenuPortal>
@@ -126,7 +88,6 @@ export default function Navbar() {
                     <Link href={"terms-of-use"}>
                       <DropdownMenuItem>Terms of use</DropdownMenuItem>
                     </Link>
-
                     {/* <DropdownMenuItem>Cookies</DropdownMenuItem> */}
                     <Link href={"privacy-policy"}>
                       <DropdownMenuItem>Privacy</DropdownMenuItem>
@@ -134,6 +95,40 @@ export default function Navbar() {
                   </DropdownMenuSubContent>
                 </DropdownMenuPortal>
               </DropdownMenuSub>
+              <DropdownMenuSeparator />
+              <Link href={"/parents"}>
+                <DropdownMenuItem className="font-bold">
+                  Manage Classes
+                </DropdownMenuItem>
+              </Link>
+              {props.admin && (
+                <Link href={"/admin"}>
+                  <DropdownMenuItem className="font-bold">
+                    Admin
+                  </DropdownMenuItem>
+                </Link>
+              )}
+              {props.tutoring && (
+                <Link href={"/tutoring"}>
+                  <DropdownMenuItem className="font-bold">
+                    Tutoring
+                  </DropdownMenuItem>
+                </Link>
+              )}
+              {props.session && (
+                <Link href={"/account-details"}>
+                  <DropdownMenuItem className="font-bold">
+                    Account Details
+                  </DropdownMenuItem>
+                </Link>
+              )}
+              {!props.session && (
+                <Link href={"/login"}>
+                  <DropdownMenuItem className="font-bold">
+                    Login
+                  </DropdownMenuItem>
+                </Link>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>

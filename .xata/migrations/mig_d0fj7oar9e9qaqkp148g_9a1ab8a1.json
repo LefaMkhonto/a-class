@@ -1,0 +1,19 @@
+{
+  "id": "mig_d0fj7oar9e9qaqkp148g",
+  "parentID": "mig_d0fgdqar9e9qaqkp13jg",
+  "checksum": "1:9a1ab8a17ec08853fe1f0789efcbf6be97c7c512699aedbc408af49bfc1a4f25",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "student_memberrship",
+          "type": "link",
+          "link": {
+            "table": "student_lesson_membership"
+          }
+        },
+        "table": "recieved_pay"
+      }
+    }
+  ]
+}

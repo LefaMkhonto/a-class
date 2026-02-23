@@ -1,0 +1,18 @@
+{
+  "id": "mig_cvq1g07o1tkgc98jh92g",
+  "parentID": "mig_cvq1fd51cltn5mtpokkg",
+  "checksum": "1:8fea8b7530332d53389324342824760b65e17354229c06b630802ec7e0605fb8",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "pay_date",
+          "type": "datetime",
+          "notNull": true,
+          "defaultValue": "now"
+        },
+        "table": "students"
+      }
+    }
+  ]
+}

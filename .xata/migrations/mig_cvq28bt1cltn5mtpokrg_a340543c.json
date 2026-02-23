@@ -1,0 +1,18 @@
+{
+  "id": "mig_cvq28bt1cltn5mtpokrg",
+  "parentID": "mig_cvq27n7o1tkgc98jh9c0",
+  "checksum": "1:a340543c52ef6c27ed27feb31727f94dfd07a4fe444b8263de115d7d10798961",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "payment_date",
+          "type": "datetime",
+          "notNull": true,
+          "defaultValue": "now"
+        },
+        "table": "student_lesson_membership"
+      }
+    }
+  ]
+}

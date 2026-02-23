@@ -1,0 +1,18 @@
+{
+  "id": "mig_cv8823kld6k2hsabcci0",
+  "parentID": "mig_cv8817qglbhgau6cq0r0",
+  "checksum": "1:52f8e3bb5cc06e5e7ac924842bfbfccdce1cfbc36669ed73901f5a21eb970ffc",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "admi",
+          "type": "bool",
+          "notNull": true,
+          "defaultValue": "false"
+        },
+        "table": "nextauth_users"
+      }
+    }
+  ]
+}

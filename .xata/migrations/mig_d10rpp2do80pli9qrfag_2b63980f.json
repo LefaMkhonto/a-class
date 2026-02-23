@@ -1,0 +1,13 @@
+{
+  "id": "mig_d10rpp2do80pli9qrfag",
+  "parentID": "mig_d0plchqr9e9qaqkp3ej0",
+  "checksum": "1:2b63980fde8cd01fc7c03becc52b8ae197f5751ad7449144d611fb2cee2b4924",
+  "operations": [
+    {
+      "removeColumn": {
+        "column": "status",
+        "table": "students"
+      }
+    }
+  ]
+}

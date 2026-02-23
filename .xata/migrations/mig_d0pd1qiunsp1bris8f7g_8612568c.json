@@ -1,0 +1,13 @@
+{
+  "id": "mig_d0pd1qiunsp1bris8f7g",
+  "parentID": "mig_d0pcq5iunsp1bris8f50",
+  "checksum": "1:8612568c14bc0f86675052c0c545d67c65a0021c925eeb09b7a8c74d67edc258",
+  "operations": [
+    {
+      "renameTable": {
+        "newName": "payments_made",
+        "oldName": "payments"
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "mig_d0pgka2r9e9qaqkp3d3g",
+  "parentID": "mig_d0pgaaqdo80pli9qq070",
+  "checksum": "1:454250bfffc9a04fcf14d333d3206c4ee009db14743d640be8ecdb8c6401e434",
+  "operations": [
+    {
+      "removeColumn": {
+        "column": "student_membership",
+        "table": "lessons"
+      }
+    }
+  ]
+}

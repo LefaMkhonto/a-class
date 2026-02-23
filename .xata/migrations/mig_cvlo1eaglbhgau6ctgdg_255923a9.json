@@ -1,0 +1,16 @@
+{
+  "id": "mig_cvlo1eaglbhgau6ctgdg",
+  "parentID": "mig_cvlnvdqglbhgau6ctgcg",
+  "checksum": "1:255923a9029a0be29d188a9b827f7451800c21548b21e3395edb1e12f4f69ab0",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "varsity",
+          "type": "text"
+        },
+        "table": "tutors"
+      }
+    }
+  ]
+}

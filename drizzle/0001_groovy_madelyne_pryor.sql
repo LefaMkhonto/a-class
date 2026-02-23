@@ -1,0 +1,1 @@
+ALTER TABLE "profiles" ADD COLUMN "tradesafe_token" text DEFAULT '""';

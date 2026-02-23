@@ -1,0 +1,16 @@
+{
+  "id": "mig_cv88g4qglbhgau6cq12g",
+  "parentID": "mig_cv88efaglbhgau6cq11g",
+  "checksum": "1:9a2aac8467dc4c2ed1f64b672ad0261f0cbbf50881de022959f581d97796e4bf",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "email",
+          "type": "text"
+        },
+        "table": "passwordResetToken"
+      }
+    }
+  ]
+}

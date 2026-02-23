@@ -1,0 +1,16 @@
+{
+  "id": "mig_cv3bkjt2t0po8jv9t2u0",
+  "parentID": "mig_cv3bjc866mqp0v06gad0",
+  "checksum": "1:69eeb2caaa1099b6e8636b632c15e34871aac0d86bccf80add8547b0661f612f",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "subjects",
+          "type": "multiple"
+        },
+        "table": "tutors"
+      }
+    }
+  ]
+}

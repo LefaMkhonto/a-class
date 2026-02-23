@@ -1,0 +1,18 @@
+{
+  "id": "mig_cv88goo1g95li4qghbbg",
+  "parentID": "mig_cv88g4qglbhgau6cq12g",
+  "checksum": "1:6468ce3c5863ea9145e1b57e401ba59780f628afac52ac5036c4aaa0e7ddf752",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "expires",
+          "type": "datetime",
+          "notNull": true,
+          "defaultValue": "now"
+        },
+        "table": "passwordResetToken"
+      }
+    }
+  ]
+}

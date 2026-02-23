@@ -1,0 +1,16 @@
+{
+  "id": "mig_cv3bmbitb4rhvnj37ec0",
+  "parentID": "mig_cv3bm2066mqp0v06gai0",
+  "checksum": "1:6ca807d7d54396fd49eb5bfd037aec80f2f96243350fb518f1508b2f1dd25ebc",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "email_for_lesson",
+          "type": "text"
+        },
+        "table": "students"
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "mig_cvr2o2dfchh2dtob8hc0",
+  "parentID": "mig_cvq2uq51cltn5mtpol3g",
+  "checksum": "1:1bbaa193ac4402c4923a93495195282612dd9b7959bdbf596e12ddc45eb02859",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "status",
+          "type": "text"
+        },
+        "table": "tutors"
+      }
+    }
+  ]
+}

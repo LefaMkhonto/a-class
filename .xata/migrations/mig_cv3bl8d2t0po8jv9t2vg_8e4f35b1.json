@@ -1,0 +1,12 @@
+{
+  "id": "mig_cv3bl8d2t0po8jv9t2vg",
+  "parentID": "mig_cv3bkrg66mqp0v06gag0",
+  "checksum": "1:8e4f35b1beede814c19e9df9dfaa6a83e653105b79e343a8c50c7490a195a8c0",
+  "operations": [
+    {
+      "addTable": {
+        "table": "students"
+      }
+    }
+  ]
+}

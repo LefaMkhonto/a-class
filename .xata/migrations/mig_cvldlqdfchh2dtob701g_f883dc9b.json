@@ -1,0 +1,14 @@
+{
+  "id": "mig_cvldlqdfchh2dtob701g",
+  "parentID": "mig_cvldkc2glbhgau6ctetg",
+  "checksum": "1:f883dc9b7108fbfa6fbde2faea035ea14a99d8709ee6219c07cbcd76c43b0699",
+  "operations": [
+    {
+      "renameColumn": {
+        "newName": "label",
+        "oldName": "lable",
+        "table": "degrees"
+      }
+    }
+  ]
+}

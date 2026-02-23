@@ -1,0 +1,18 @@
+{
+  "id": "mig_d0ffsrido80pli9qnghg",
+  "parentID": "mig_d0ffruqunsp1bris66mg",
+  "checksum": "1:737e136a8066899394393e1d883f4cf536bf01521951dc689946742d60d96ee7",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "amount",
+          "type": "int",
+          "notNull": true,
+          "defaultValue": "0"
+        },
+        "table": "payments"
+      }
+    }
+  ]
+}

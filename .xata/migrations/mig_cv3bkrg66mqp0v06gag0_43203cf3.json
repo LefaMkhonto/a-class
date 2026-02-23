@@ -1,0 +1,20 @@
+{
+  "id": "mig_cv3bkrg66mqp0v06gag0",
+  "parentID": "mig_cv3bkjt2t0po8jv9t2u0",
+  "checksum": "1:43203cf39eb8391b5c6ce8d29f98c7b8baea04121e9d55c3c2c64dd56c25a555",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "user",
+          "type": "link",
+          "link": {
+            "table": "nextauth_users"
+          },
+          "unique": true
+        },
+        "table": "tutors"
+      }
+    }
+  ]
+}

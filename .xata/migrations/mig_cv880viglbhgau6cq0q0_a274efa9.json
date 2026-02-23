@@ -1,0 +1,13 @@
+{
+  "id": "mig_cv880viglbhgau6cq0q0",
+  "parentID": "mig_cv880kaglbhgau6cq0p0",
+  "checksum": "1:a274efa9660c0e34eecd71168d97b918bf10299c3bf14258aa700722ae7e0d6c",
+  "operations": [
+    {
+      "removeColumn": {
+        "column": "bool",
+        "table": "nextauth_users"
+      }
+    }
+  ]
+}

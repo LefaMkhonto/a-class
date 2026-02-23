@@ -1,0 +1,16 @@
+{
+  "id": "mig_cvjsjb4ld6k2hsabf9j0",
+  "parentID": "mig_cvjsj8kld6k2hsabf9hg",
+  "checksum": "1:62ede9fa2fb5c22a12a1caea56fa45bb9309a1f31d83b582797128e1c5efdcee",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "label",
+          "type": "text"
+        },
+        "table": "subjects"
+      }
+    }
+  ]
+}

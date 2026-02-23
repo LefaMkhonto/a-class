@@ -6,11 +6,19 @@ import OwnerDiv from "@/components/homescreen/OwnerDiv";
 import ReviewCarousal from "@/components/homescreen/ReviewCarousal";
 import ScrollingIcons from "@/components/homescreen/ScrollingIcons";
 import WhyAClassCarousal from "@/components/homescreen/WhyAClassCarousal";
+import { getAuthUser, getUserProfile } from "@/lib/supabase/user";
 
-export default function Home() {
+export default async function Home() {
+  const authUser = await getAuthUser();
+  const profile = authUser ? await getUserProfile() : null;
+
   return (
     <div className=" items-center justify-items-center min-h-screen  font-[family-name:var(--font-geist-sans)]">
-      <Navbar />
+      <Navbar
+        session={authUser}
+        tutoring={profile?.tutor}
+        admin={profile?.admin}
+      />
       <MainDiv />
       <ScrollingIcons />
       <WhyAClassCarousal />
