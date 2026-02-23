@@ -2,18 +2,13 @@
 
 import {
   ColumnDef,
-  ColumnFiltersState,
   flexRender,
   getCoreRowModel,
   getFilteredRowModel,
   getPaginationRowModel,
   getSortedRowModel,
-  SortingState,
   useReactTable,
-  VisibilityState,
 } from "@tanstack/react-table";
-
-import { Button } from "@/components/ui/button";
 
 import {
   Table,
@@ -23,10 +18,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import React, { useEffect, useTransition } from "react";
-import AddToClass from "@/components/admin/AddToClassButton";
-import { useToast } from "@/hooks/use-toast";
-import { approveStudent } from "@/actions/approve-student";
+import React from "react";
 import RequestLessonButton from "@/components/parents/RequestClass";
 
 interface DataTableProps<TData, TValue> {

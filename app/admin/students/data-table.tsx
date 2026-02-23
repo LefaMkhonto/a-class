@@ -8,7 +8,6 @@ import {
   getFilteredRowModel,
   getPaginationRowModel,
   getSortedRowModel,
-  SortingState,
   useReactTable,
   VisibilityState,
 } from "@tanstack/react-table";
@@ -73,21 +72,21 @@ export function DataTable<TData, TValue>({
   });
 
   useEffect(() => {
+    async function fetchSelectedTables() {
+      try {
+        const selectedRows = table.getFilteredSelectedRowModel().rows;
+        console.log(
+          "Selected rows:",
+          selectedRows.map((row) => row.original),
+        );
+      } catch (error) {
+        console.error("Can't get the row model", error);
+      }
+    }
     fetchSelectedTables();
-  }, [rowSelection]);
+  }, [rowSelection, table]);
 
   const { toast } = useToast();
-  async function fetchSelectedTables() {
-    try {
-      const selectedRows = table.getFilteredSelectedRowModel().rows;
-      console.log(
-        "Selected rows:",
-        selectedRows.map((row) => row.original),
-      );
-    } catch (error) {
-      console.error("Can't get the row model", error);
-    }
-  }
 
   async function approve() {
     const selectedRows = table.getFilteredSelectedRowModel().rows;

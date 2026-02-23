@@ -45,11 +45,9 @@ export async function GET(request: Request) {
               where: eq(classes.subject, subject),
             });
 
-            const memberships = await db.query.studentLessonMembership.findMany(
-              {
-                where: eq(studentLessonMembership.student_id, student.id),
-              },
-            );
+            await db.query.studentLessonMembership.findMany({
+              where: eq(studentLessonMembership.student_id, student.id),
+            });
 
             const isAssigned = await Promise.all(
               classesList.map(async (lesson: any) => {
@@ -78,9 +76,9 @@ export async function GET(request: Request) {
 
             if (filteredAssigned.length > 0 && filteredAssigned[0].membership) {
               if (
-                filteredAssigned[0].membership.number_of_lessons_booked !==
-                  filteredAssigned[0].membership.number_of_lessons_comp &&
-                filteredAssigned[0].membership.number_of_lessons_booked !== 0
+                filteredAssigned[0].membership.number_of_hours_booked !==
+                  filteredAssigned[0].membership.number_of_hours_completed &&
+                filteredAssigned[0].membership.number_of_hours_booked !== 0
               ) {
                 color = "text-green-500";
               } else {

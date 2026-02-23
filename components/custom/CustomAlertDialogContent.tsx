@@ -5,6 +5,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import Link from "next/link";
 
 interface CustomeAlertDialogContentProps {
   title: string;
@@ -12,7 +13,7 @@ interface CustomeAlertDialogContentProps {
 }
 
 export default function CustomeAlertDialogContent(
-  props: CustomeAlertDialogContentProps
+  props: CustomeAlertDialogContentProps,
 ) {
   return (
     <>
@@ -21,11 +22,11 @@ export default function CustomeAlertDialogContent(
         <AlertDialogDescription>{props.description}</AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>
-        <a href="/">
+        <Link href="/">
           <AlertDialogAction className="font-semibold bg-green-600 hover:bg-green-400 text-white">
             Continue
           </AlertDialogAction>
-        </a>
+        </Link>
       </AlertDialogFooter>
     </>
   );

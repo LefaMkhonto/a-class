@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { db } from "@/src/db";
 import { eq, and } from "drizzle-orm";
 import {
-  tutors,
   subjects,
   classes,
   studentLessonMembership,
@@ -11,7 +10,7 @@ import {
   degrees,
 } from "@/src/db/schema";
 
-export async function GET(request: Request) {
+export async function GET() {
   try {
     const tutorData = await db.query.tutors.findMany();
 

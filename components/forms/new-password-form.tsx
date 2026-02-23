@@ -20,7 +20,6 @@ import { useTransition, useState } from "react";
 import { newPassword } from "@/actions/new-password";
 import { FormError } from "../custom/customFormError";
 import { FormSuccess } from "../custom/customFormSuccess";
-import { useSearchParams } from "next/navigation";
 
 import { Eye } from "lucide-react";
 import { EyeOff } from "lucide-react";

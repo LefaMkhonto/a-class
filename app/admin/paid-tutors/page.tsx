@@ -4,6 +4,8 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
+export const dynamic = "force-dynamic";
+
 async function getData(): Promise<paidTutor[]> {
   const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
 

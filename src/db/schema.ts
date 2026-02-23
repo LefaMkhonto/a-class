@@ -6,8 +6,6 @@ import {
   boolean,
   timestamp,
   uuid,
-  primaryKey,
-  unique,
 } from "drizzle-orm/pg-core";
 
 // ============================================================
@@ -53,6 +51,7 @@ export const tutors = pgTable("tutors", {
   subjects: text("subjects").array(),
   varsity: text("varsity"),
   applying: boolean("applying").notNull().default(true),
+  default_hourly_rate: integer("default_hourly_rate").notNull().default(75),
   last_paid_date: timestamp("last_paid_date", {
     withTimezone: true,
     mode: "string",
@@ -94,6 +93,8 @@ export const students = pgTable("students", {
     withTimezone: true,
     mode: "string",
   }).defaultNow(),
+  special_case: text("special_case").default(""),
+  price_override: integer("price_override").default(0),
   updated_at: timestamp("updated_at", {
     withTimezone: true,
     mode: "string",
@@ -143,10 +144,14 @@ export const classes = pgTable("classes", {
   grade: integer("grade"),
   student_ids: text("student_ids").array(),
   subject: text("subject"),
+  special_case: text("special_case").default(""),
+  price_override: integer("price_override").default(0),
+  tutor_hourly_rate_override: integer("tutor_hourly_rate_override"),
+  duration_in_hours: integer("duration_in_hours").default(1),
   pay_date: timestamp("pay_date", { withTimezone: true, mode: "string" })
     .notNull()
     .defaultNow(),
-  completed_lessons: integer("completed_lessons").notNull().default(0),
+  hours_completed: integer("hours_completed").notNull().default(0),
   created_at: timestamp("created_at", {
     withTimezone: true,
     mode: "string",
@@ -180,10 +185,12 @@ export const studentLessonMembership = pgTable("student_lesson_membership", {
       onDelete: "cascade",
       onUpdate: "cascade",
     }),
-  number_of_lessons_booked: integer("number_of_lessons_booked")
+  special_case: text("special_case").default(""),
+  price_override: integer("price_override").default(0),
+  number_of_hours_booked: integer("number_of_hours_booked")
     .notNull()
     .default(0),
-  number_of_lessons_comp: integer("number_of_lessons_comp")
+  number_of_hours_completed: integer("number_of_hours_completed")
     .notNull()
     .default(0),
   created_at: timestamp("created_at", {
@@ -231,6 +238,12 @@ export const lessons = pgTable("lessons", {
 export const recievedPay = pgTable("recieved_pay", {
   id: uuid("id").defaultRandom().primaryKey(),
   amount: integer("amount").notNull().default(0),
+  price_per_hour: integer("price_per_hour").notNull().default(125),
+  student_rate_used: integer("student_rate_used").notNull().default(125),
+  tutor_rate_used: integer("tutor_rate_used").notNull().default(75),
+  hours_confirmed: integer("hours_confirmed").notNull().default(1),
+  total_student_charge: integer("total_student_charge").notNull().default(0),
+  total_tutor_payout: integer("total_tutor_payout").notNull().default(0),
   parent_id: uuid("parent_id")
     .notNull()
     .references(() => profiles.id, {
@@ -247,7 +260,7 @@ export const recievedPay = pgTable("recieved_pay", {
     },
   ),
   grade: integer("grade").notNull().default(0),
-  number_of_lessons_booked: integer("number_of_lessons_booked")
+  number_of_hours_booked: integer("number_of_hours_booked")
     .notNull()
     .default(0),
   student_id: uuid("student_id").references(() => students.id, {
@@ -270,7 +283,9 @@ export const recievedPay = pgTable("recieved_pay", {
 export const paymentsMade = pgTable("payments_made", {
   id: uuid("id").defaultRandom().primaryKey(),
   amount: integer("amount").notNull().default(0),
-  completed_lessons: integer("completed_lessons").notNull().default(0),
+  hours_confirmed: integer("hours_confirmed").notNull().default(1),
+  tutor_rate_used: integer("tutor_rate_used").notNull().default(75),
+  total_tutor_payout: integer("total_tutor_payout").notNull().default(0),
   tradesafe_transaction_token: text("tradesafe_transaction_token"),
   subject: text("subject"),
   grade: integer("grade").notNull().default(11),

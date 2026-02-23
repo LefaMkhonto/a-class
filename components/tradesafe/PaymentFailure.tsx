@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { BeatLoader } from "react-spinners";
 import { useSearchParams } from "next/navigation";
-import { FormError } from "@/components/custom/customFormError";
 import { Suspense } from "react";
 import { deleteTransaction } from "@/actions/delete-transaction";
 import { ArrowLeft, AlertCircle } from "lucide-react";

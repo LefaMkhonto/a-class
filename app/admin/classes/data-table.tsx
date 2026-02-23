@@ -11,7 +11,7 @@ import {
   useReactTable,
   VisibilityState,
 } from "@tanstack/react-table";
-import React, { useEffect, useTransition, useState } from "react";
+import React, { useTransition, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -35,7 +35,7 @@ import { deleteClass } from "@/actions/delete-class";
 import RemoveStudentsButton from "@/components/admin/RemoveStudentsButton";
 import CustomAlertDialog from "@/components/custom/CustomAlertDialogue";
 import {
-  payManyTutors,
+  payTutorCheckout,
   getPaymentPreview,
 } from "@/actions/pay-multiple-tutors";
 
@@ -49,8 +49,10 @@ interface PaymentDetail {
   tutorName: string;
   subject: string;
   grade: number;
-  completedLessons: number;
-  amount: number;
+  hoursConfirmed: number;
+  totalPayoutAmount: number;
+  tutorHourlyRate: number;
+  tutorId: string;
 }
 
 export function DataTable<TData, TValue>({
@@ -117,15 +119,14 @@ export function DataTable<TData, TValue>({
 
     const filteredClassIds = rowData
       .filter(
-        (c) =>
-          ((c as { completed_lessons?: number }).completed_lessons ?? 0) > 0,
+        (c) => ((c as { hours_completed?: number }).hours_completed ?? 0) > 0,
       )
       .map((c) => (c as { id: string }).id);
 
     if (filteredClassIds.length === 0) {
       toast({
         variant: "destructive",
-        description: "No selected classes have completed lessons.",
+        description: "No selected classes have completed hours.",
       });
       return;
     }
@@ -153,28 +154,31 @@ export function DataTable<TData, TValue>({
     setLoading(true);
 
     const classIds = paymentDetails.map((detail) => detail.classID);
+    const tutorIds = paymentDetails.map((detail) => detail.tutorId);
+    const payoutAmounts = paymentDetails.map(
+      (detail) => detail.totalPayoutAmount,
+    );
 
     startTransition(async () => {
-      const result = await payManyTutors(classIds);
+      const result = await payTutorCheckout({
+        classIds,
+        tutorIds,
+        payoutAmounts,
+      });
 
-      if (result.success) {
+      if (result.success && result.checkoutLink) {
         toast({
-          description:
-            result.message || "Successfully paid the tutors via TradeSafe",
+          description: "Redirecting to TradeSafe checkout...",
         });
-
-        if (result.failed && result.failed.length > 0) {
-          console.error("Failed payments:", result.failed);
-        }
-
-        setTimeout(() => window.location.reload(), 2000);
-      } else {
-        toast({
-          variant: "destructive",
-          description: result.error || "Failed to process payments",
-        });
-        setLoading(false);
+        window.location.href = result.checkoutLink;
+        return;
       }
+
+      toast({
+        variant: "destructive",
+        description: result.error || "Failed to process payouts",
+      });
+      setLoading(false);
     });
   }
 
@@ -186,7 +190,7 @@ export function DataTable<TData, TValue>({
   };
 
   const totalAmount = paymentDetails.reduce(
-    (sum, detail) => sum + detail.amount,
+    (sum, detail) => sum + detail.totalPayoutAmount,
     0,
   );
 
@@ -315,7 +319,7 @@ export function DataTable<TData, TValue>({
             </p>
 
             <div className="space-y-3 max-h-[400px] overflow-y-auto">
-              {paymentDetails.map((detail, index) => (
+              {paymentDetails.map((detail) => (
                 <div
                   key={detail.classID}
                   className="bg-white border border-slate-200 rounded p-3"
@@ -330,15 +334,16 @@ export function DataTable<TData, TValue>({
                       </p>
                     </div>
                     <span className="text-green-600 font-semibold">
-                      {detail.amount.toLocaleString("en-ZA", {
+                      {detail.totalPayoutAmount.toLocaleString("en-ZA", {
                         style: "currency",
                         currency: "ZAR",
                       })}
                     </span>
                   </div>
                   <p className="text-xs text-slate-500">
-                    {detail.completedLessons} lesson
-                    {detail.completedLessons !== 1 ? "s" : ""} × R150
+                    {detail.hoursConfirmed} hour
+                    {detail.hoursConfirmed !== 1 ? "s" : ""} × R
+                    {detail.tutorHourlyRate}
                   </p>
                 </div>
               ))}

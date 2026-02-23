@@ -1,7 +1,6 @@
 import { Metadata } from "next";
 
 import { getCurrentUserEmail } from "@/lib/get-current-user";
-import LoginForm from "@/components/forms/LoginForm";
 import BecomeTutorForm from "@/components/forms/BecomeTutorForm";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";

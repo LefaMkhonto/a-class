@@ -133,11 +133,11 @@ export async function GET(request: Request) {
 
               let color = "text-red-500"; // Default to red if no memberships found
 
-              if (membership?.number_of_lessons_booked) {
+              if (membership?.number_of_hours_booked) {
                 if (
-                  membership.number_of_lessons_booked > 0 &&
-                  membership.number_of_lessons_booked !==
-                    membership.number_of_lessons_comp
+                  membership.number_of_hours_booked > 0 &&
+                  membership.number_of_hours_booked !==
+                    membership.number_of_hours_completed
                 ) {
                   color = "text-green-500"; // Green if lessons booked and completed match
                 }

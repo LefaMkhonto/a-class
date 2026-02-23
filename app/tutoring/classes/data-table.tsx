@@ -8,9 +8,8 @@ import {
   getFilteredRowModel,
   getPaginationRowModel,
   getSortedRowModel,
-  SortingState,
   useReactTable,
-  VisibilityState,
+
 } from "@tanstack/react-table";
 import React from "react";
 import { Input } from "@/components/ui/input";

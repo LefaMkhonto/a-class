@@ -20,9 +20,10 @@ async function getData(slug: string) {
 export default async function MatricResultsPage({
   params,
 }: {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }) {
-  const data = await getData(params.slug);
+  const resolvedParams = await params;
+  const data = await getData(resolvedParams.slug);
   const matricResults = data?.updatedTutorInfo?.matric_results;
   const tutorName = `${data?.updatedTutorInfo.name} ${data?.updatedTutorInfo.surname}`;
 
@@ -31,7 +32,7 @@ export default async function MatricResultsPage({
       <div className="min-h-screen bg-gradient-to-b from-green-50 to-white">
         <div className="bg-green-900 text-white py-8 px-4 md:px-8 shadow-md">
           <div className="max-w-7xl mx-auto">
-            <Link href={`/admin/tutors/${params.slug}`}>
+            <Link href={`/admin/tutors/${resolvedParams.slug}`}>
               <Button
                 variant="ghost"
                 className="text-white hover:bg-green-800 hover:text-white mb-4 -ml-2"
@@ -62,7 +63,7 @@ export default async function MatricResultsPage({
     <div className="min-h-screen bg-gradient-to-b from-green-50 to-white">
       <div className="bg-green-900 text-white py-8 px-4 md:px-8 shadow-md">
         <div className="max-w-7xl mx-auto">
-          <Link href={`/admin/tutors/${params.slug}`}>
+          <Link href={`/admin/tutors/${resolvedParams.slug}`}>
             <Button
               variant="ghost"
               className="text-white hover:bg-green-800 hover:text-white mb-4 -ml-2"

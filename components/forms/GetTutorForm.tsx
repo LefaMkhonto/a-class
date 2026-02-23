@@ -15,12 +15,11 @@ import { format } from "date-fns";
 import * as React from "react";
 import { useState, useEffect, useTransition } from "react";
 import { CalendarIcon } from "lucide-react";
-import AlertDialogue from "../common/AlertDialogue";
 import { Checkbox } from "@/components/ui/checkbox";
-import CustomeAlertDialogContent from "@/components/custom/CustomAlertDialogContent";
 import { FormError } from "../custom/customFormError";
 import { FormSuccess } from "../custom/customFormSuccess";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { Calendar } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
@@ -48,13 +47,12 @@ interface getTutorProps {
 
 export default function GetTutorForm({ userID }: getTutorProps) {
   const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | undefined>("");
   const [success, setSuccess] = useState<string | undefined>("");
   const [schools, setSchools] = useState<any>([]);
   const [subjects, setSubjects] = useState<any>([]);
-  const [loading, setLoading] = useState(false);
-  const [open, setOpen] = useState(false);
   const [schoolsLoading, setSchoolsLoading] = useState(false);
   const [schoolSearchQuery, setSchoolSearchQuery] = useState("");
   const form = useForm<z.infer<typeof getTutorSchema>>({
@@ -69,11 +67,49 @@ export default function GetTutorForm({ userID }: getTutorProps) {
   });
 
   useEffect(() => {
+    async function fetchSubject() {
+      try {
+        const res = await fetch(`${baseUrl}/api/database/subjects/getSubjects`);
+        const data = await res.json();
+
+        if (data.success != true) {
+          console.error("Error:", data.error);
+        }
+
+        setSubjects(data.data);
+      } catch (error) {
+        console.error("Error fetching records", error);
+      }
+    }
     fetchSubject();
-  }, []);
+  }, [baseUrl]);
 
   // Debounced school search
   useEffect(() => {
+    async function fetchSchools(search: string) {
+      try {
+        setSchoolsLoading(true);
+        const url = new URL(`${baseUrl}/api/database/schools/getSchools`);
+        if (search) {
+          url.searchParams.set("search", search);
+        }
+        url.searchParams.set("limit", "50");
+
+        const resSchools = await fetch(url.toString());
+        const dataSchools = await resSchools.json();
+
+        if (dataSchools.success != true) {
+          console.error("Error:", dataSchools.error);
+        }
+
+        setSchools(dataSchools.data);
+      } catch (error) {
+        console.error("Error fetching schools", error);
+      } finally {
+        setSchoolsLoading(false);
+      }
+    }
+
     const delayDebounceFn = setTimeout(() => {
       if (schoolSearchQuery.length > 0) {
         fetchSchools(schoolSearchQuery);
@@ -84,46 +120,7 @@ export default function GetTutorForm({ userID }: getTutorProps) {
     }, 300);
 
     return () => clearTimeout(delayDebounceFn);
-  }, [schoolSearchQuery]);
-
-  async function fetchSubject() {
-    try {
-      const res = await fetch(`${baseUrl}/api/database/subjects/getSubjects`);
-      const data = await res.json();
-
-      if (data.success != true) {
-        console.error("Error:", data.error);
-      }
-
-      setSubjects(data.data);
-    } catch (error) {
-      console.error("Error fetching records", error);
-    }
-  }
-
-  async function fetchSchools(search: string) {
-    try {
-      setSchoolsLoading(true);
-      const url = new URL(`${baseUrl}/api/database/schools/getSchools`);
-      if (search) {
-        url.searchParams.set("search", search);
-      }
-      url.searchParams.set("limit", "50");
-
-      const resSchools = await fetch(url.toString());
-      const dataSchools = await resSchools.json();
-
-      if (dataSchools.success != true) {
-        console.error("Error:", dataSchools.error);
-      }
-
-      setSchools(dataSchools.data);
-    } catch (error) {
-      console.error("Error fetching schools", error);
-    } finally {
-      setSchoolsLoading(false);
-    }
-  }
+  }, [schoolSearchQuery, baseUrl]);
 
   async function onSubmit(values: z.infer<typeof getTutorSchema>) {
     setError("");
@@ -138,7 +135,10 @@ export default function GetTutorForm({ userID }: getTutorProps) {
         setError(data.error);
 
         if (data.success === true) {
-          setSuccess("Successful tutoring application");
+          setSuccess(
+            "Successful tutoring application. We will email you on the status of your application in due time.",
+          );
+          router.push("/");
         }
       });
     });
@@ -392,12 +392,6 @@ export default function GetTutorForm({ userID }: getTutorProps) {
             {isPending ? "Submitting..." : "Submit Application"}
           </Button>
         </form>
-        <AlertDialogue open={open} loading={loading}>
-          <CustomeAlertDialogContent
-            title="Thank you for submitting your book"
-            description="We will keep you updated on any potential buyers at your school."
-          />
-        </AlertDialogue>
       </div>
     </Form>
   );

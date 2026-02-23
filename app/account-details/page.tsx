@@ -7,7 +7,6 @@ import Navbar from "@/components/common/Navbar";
 import Link from "next/link";
 import Footer from "@/components/common/Footer";
 import { ChevronLeftCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
   title: "Account Details",

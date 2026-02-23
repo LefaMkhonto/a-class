@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
 import { db } from "@/src/db";
 import { eq } from "drizzle-orm";
-import { lessons, subjects } from "@/src/db/schema";
+import { subjects } from "@/src/db/schema";
 import { format } from "date-fns";
 
 const formatTime = (timestamp: Date) => {
   return format(timestamp, "y LLLL do");
 };
 
-export async function GET(request: Request) {
+export async function GET() {
   try {
     const LessonsData = await db.query.lessons.findMany();
 

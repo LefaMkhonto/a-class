@@ -1,7 +1,5 @@
 import { getCurrentUserEmail } from "@/lib/get-current-user";
-import { notFound, redirect } from "next/navigation";
 import UpdateAccountDetailsForm from "@/components/forms/update-banking-details";
-import { cache } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";

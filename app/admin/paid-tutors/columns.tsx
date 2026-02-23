@@ -12,6 +12,8 @@ export type paidTutor = {
   subjectLabel: string;
   amount: number;
   grade: number;
+  special_case?: string;
+  price_per_lesson?: number;
 };
 
 const parsePaymentDate = (value: unknown): Date | null => {
@@ -70,6 +72,22 @@ export const paidTutorColumns: ColumnDef<paidTutor>[] = [
     cell: ({ row }) => {
       const amount = (row.getValue("amount") as number) ?? 0;
       return `R${amount.toFixed(2)}`;
+    },
+  },
+  {
+    accessorKey: "price_per_lesson",
+    header: "Price per Lesson (R)",
+    cell: ({ row }) => {
+      const price = (row.getValue("price_per_lesson") as number) ?? 0;
+      return `R${price.toFixed(2)}`;
+    },
+  },
+  {
+    accessorKey: "special_case",
+    header: "Special Case",
+    cell: ({ row }) => {
+      const value = (row.getValue("special_case") as string) ?? "";
+      return value ? value : "Standard";
     },
   },
   {

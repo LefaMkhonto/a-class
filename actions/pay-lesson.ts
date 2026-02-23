@@ -12,7 +12,9 @@ import { getTransaction } from "@/src/graphql/queries/get-transaction";
 import { allocationAcceptDelivery } from "@/src/graphql/mutations/allocation-accept-delivery";
 import { allocationStartDelivery } from "@/src/graphql/mutations/allocation-start-delivery";
 
-const LESSON_PRICE = 250;
+// Hourly billing model in ZAR
+const STUDENT_HOURLY_RATE = 125; // R125 per hour
+const TUTOR_HOURLY_RATE = 75; // R75 per hour (default)
 
 export const payLesson = async (transactionID: string | null | undefined) => {
   try {
@@ -41,7 +43,7 @@ export const payLesson = async (transactionID: string | null | undefined) => {
       return { error: "No membership data found in transaction" };
     }
 
-    // Parse membership IDs with lesson counts from format: "id1:count1,id2:count2,id3:count3"
+    // Parse membership IDs with hour counts from format: "id1:hours1,id2:hours2,id3:hours3"
     const membershipMap = new Map<string, number>();
 
     description
@@ -93,18 +95,18 @@ export const payLesson = async (transactionID: string | null | undefined) => {
     // Process each membership
     for (const membership of allMemberships) {
       try {
-        // Get the specific lesson count for this membership
-        const noLessonsPerMembership = membershipMap.get(membership.id) || 0;
+        // Get the specific hour count for this membership
+        const hoursBooked = membershipMap.get(membership.id) || 0;
 
-        if (noLessonsPerMembership <= 0) {
+        if (hoursBooked <= 0) {
           results.push({
             membershipId: membership.id,
-            error: "Invalid lesson count for this membership",
+            error: "Invalid hour count for this membership",
           });
           continue;
         }
 
-        // Get class info for this membership
+        // Get class info for this membership to determine duration and rates
         const classInfo = await db.query.classes.findFirst({
           where: eq(classes.id, membership.classes_id),
         });
@@ -117,29 +119,54 @@ export const payLesson = async (transactionID: string | null | undefined) => {
           continue;
         }
 
-        // Create payment record
+        // Determine student hourly rate
+        const specialCase =
+          membership.special_case || classInfo.special_case || "";
+        const studentRateOverride =
+          membership.price_override || classInfo.price_override || 0;
+        const studentHourlyRate =
+          studentRateOverride > 0 ? studentRateOverride : STUDENT_HOURLY_RATE;
+
+        if (specialCase && studentHourlyRate <= 0) {
+          results.push({
+            membershipId: membership.id,
+            error: "Special case hours require a valid price override",
+          });
+          continue;
+        }
+
+        // Calculate total student charge
+        const totalStudentCharge = hoursBooked * studentHourlyRate;
+
+        // Create payment record with audited rates and hours
         await db.insert(recievedPay).values({
           parent_id: buyerProfile.id,
           subject: classInfo.subject,
           grade: classInfo.grade || 0,
           student_id: membership.student_id,
-          number_of_lessons_booked: noLessonsPerMembership,
-          amount: noLessonsPerMembership * LESSON_PRICE,
+          number_of_hours_booked: hoursBooked,
+          hours_confirmed: hoursBooked,
+          amount: totalStudentCharge,
+          price_per_hour: studentHourlyRate,
+          student_rate_used: studentHourlyRate,
+          total_student_charge: totalStudentCharge,
+          total_tutor_payout: 0, // Will be set when tutor payment is processed
+          tutor_rate_used: TUTOR_HOURLY_RATE,
           membership_id: membership.id,
           tradesafe_transaction_token: transactionID,
           created_at: now.toISOString(),
           updated_at: now.toISOString(),
         });
 
-        // Update membership record with correct lesson count
+        // Update membership record with correct hour count
         await db
           .update(studentLessonMembership)
           .set({
-            number_of_lessons_booked:
-              membership.number_of_lessons_booked -
-              membership.number_of_lessons_comp +
-              noLessonsPerMembership,
-            number_of_lessons_comp: 0,
+            number_of_hours_booked:
+              membership.number_of_hours_booked -
+              membership.number_of_hours_completed +
+              hoursBooked,
+            number_of_hours_completed: 0,
             updated_at: now.toISOString(),
           })
           .where(eq(studentLessonMembership.id, membership.id));
@@ -147,8 +174,9 @@ export const payLesson = async (transactionID: string | null | undefined) => {
         results.push({
           membershipId: membership.id,
           success: true,
-          amount: noLessonsPerMembership * LESSON_PRICE,
-          lessons: noLessonsPerMembership,
+          amount: totalStudentCharge,
+          hours: hoursBooked,
+          hourlyRate: studentHourlyRate,
         });
       } catch (error: any) {
         results.push({

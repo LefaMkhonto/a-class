@@ -1,8 +1,10 @@
-import { classesColumns, classes } from "./columns";
+import { classesColumns } from "./columns";
 import { DataTable } from "./data-table";
 import Link from "next/link";
-import { ArrowLeft, FileText, Download } from "lucide-react";
+import { ArrowLeft, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
+
+export const dynamic = "force-dynamic";
 
 async function getData(slug: string) {
   const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
@@ -21,8 +23,13 @@ async function getData(slug: string) {
   return data.data;
 }
 
-export default async function Page({ params }: { params: { slug: string } }) {
-  const data = await getData(params.slug);
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const resolvedParams = await params;
+  const data = await getData(resolvedParams.slug);
   const classes = data.flattenedMemberships;
   const matricResults = data?.updatedTutorInfo?.matric_results;
 
@@ -52,7 +59,9 @@ export default async function Page({ params }: { params: { slug: string } }) {
               Tutor Information
             </h2>
             {matricResults && (
-              <Link href={`/admin/tutors/${params.slug}/matric-results`}>
+              <Link
+                href={`/admin/tutors/${resolvedParams.slug}/matric-results`}
+              >
                 <Button className="bg-green-900 hover:bg-green-700 text-white">
                   <FileText className="mr-2 h-4 w-4" />
                   View Matric Results

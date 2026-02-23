@@ -4,21 +4,18 @@ import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
+  FormDescription,
 } from "@/components/ui/form";
 
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import * as React from "react";
-import { useState, useEffect, useRef, useTransition } from "react";
+import { useState, useEffect, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Check, ChevronsUpDown } from "lucide-react";
-import AlertDialogue from "@/components/common/AlertDialogue";
-import CustomeAlertDialogContent from "@/components/custom/CustomAlertDialogContent";
 import { FormError } from "../custom/customFormError";
 import { FormSuccess } from "../custom/customFormSuccess";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -38,6 +35,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Checkbox } from "../ui/checkbox";
+import { Check, ChevronsUpDown } from "lucide-react";
 import { becomeTutorSchema } from "@/validation/become-tutor";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { z } from "zod";
@@ -54,12 +52,9 @@ export default function BecomeTutorForm({ userID }: becomeTutorProps) {
   const [error, setError] = useState<string | undefined>("");
   const [success, setSuccess] = useState<string | undefined>("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [base64, setBase64] = useState<string>("");
   const [subjects, setSubjects] = useState<any>([]);
   const [varsities, setVarsities] = useState<any>([]);
   const [degrees, setDegrees] = useState<any>([]);
-  const [loading, setLoading] = useState(false);
-  const [open, setOpen] = useState(false);
 
   const form = useForm<z.infer<typeof becomeTutorSchema>>({
     defaultValues: {
@@ -75,52 +70,55 @@ export default function BecomeTutorForm({ userID }: becomeTutorProps) {
   const fileRef = form.register("MatricResults", { required: true });
 
   useEffect(() => {
+    async function fetchSubject() {
+      try {
+        const res = await fetch(`${baseUrl}/api/database/subjects/getSubjects`);
+        const data = await res.json();
+
+        if (data.success != true) {
+          console.error("Error:", data.error);
+        }
+
+        setSubjects(data.data);
+      } catch (error) {
+        console.error("Error fetching records", error);
+      }
+    }
+    async function fetchVarsity() {
+      try {
+        const res = await fetch(
+          `${baseUrl}/api/database/varsities/getVarsities`,
+        );
+        const data = await res.json();
+
+        if (data.success != true) {
+          console.error("Error:", data.error);
+        }
+
+        setVarsities(data.data);
+      } catch (error) {
+        console.error("Error fetching records", error);
+      }
+    }
+    async function fetchDegree() {
+      try {
+        const res = await fetch(`${baseUrl}/api/database/degrees/getDegrees`);
+        const data = await res.json();
+
+        if (data.success != true) {
+          console.error("Error:", data.error);
+        }
+
+        setDegrees(data.data);
+      } catch (error) {
+        console.error("Error fetching records", error);
+      }
+    }
+
     fetchSubject();
     fetchVarsity();
     fetchDegree();
-  }, []);
-  async function fetchSubject() {
-    try {
-      const res = await fetch(`${baseUrl}/api/database/subjects/getSubjects`);
-      const data = await res.json();
-
-      if (data.success != true) {
-        console.error("Error:", data.error);
-      }
-
-      setSubjects(data.data);
-    } catch (error) {
-      console.error("Error fetching records", error);
-    }
-  }
-  async function fetchVarsity() {
-    try {
-      const res = await fetch(`${baseUrl}/api/database/varsities/getVarsities`);
-      const data = await res.json();
-
-      if (data.success != true) {
-        console.error("Error:", data.error);
-      }
-
-      setVarsities(data.data);
-    } catch (error) {
-      console.error("Error fetching records", error);
-    }
-  }
-  async function fetchDegree() {
-    try {
-      const res = await fetch(`${baseUrl}/api/database/degrees/getDegrees`);
-      const data = await res.json();
-
-      if (data.success != true) {
-        console.error("Error:", data.error);
-      }
-
-      setDegrees(data.data);
-    } catch (error) {
-      console.error("Error fetching records", error);
-    }
-  }
+  }, [baseUrl]);
 
   // image management of the image uploaded
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -420,7 +418,7 @@ export default function BecomeTutorForm({ userID }: becomeTutorProps) {
             <FormField
               control={form.control}
               name="MatricResults"
-              render={({ field }) => (
+              render={() => (
                 <FormItem>
                   <FormLabel>Upload your matric results</FormLabel>
                   <FormControl>

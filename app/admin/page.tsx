@@ -4,6 +4,8 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Tutors",
 };
@@ -36,208 +38,203 @@ export default async function Home() {
           </Link>
           <h1 className="text-3xl md:text-4xl font-bold">Admin Dashboard</h1>
           <p className="text-gray-200 mt-2 text-sm md:text-base">
-            Welcome, {user?.name ?? user?.email ?? "Administrator"} - Manage tutors, students, lessons, classes and payments
+            Welcome, {user?.name ?? user?.email ?? "Administrator"} - Manage
+            tutors, students, lessons, classes and payments
           </p>
         </div>
       </div>
 
       <div className="container mx-auto py-8 px-4">
         <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-          <a
-              href="/admin/tutors"
-              className="group block rounded-lg bg-white p-5 shadow-sm hover:shadow-lg transition-colors border border-transparent hover:border-slate-200"
-            >
-              <div className="flex items-center gap-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-md bg-gradient-to-br from-sky-500 to-indigo-600 text-white">
-                  {/* tutor icon */}
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="h-6 w-6"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="1.5"
-                      d="M5.121 17.804A4 4 0 0110 15h4a4 4 0 014.879 2.804M15 11a3 3 0 10-6 0 3 3 0 006 0z"
-                    />
-                  </svg>
-                </div>
-                <div>
-                  <h3 className="text-lg font-medium text-slate-900">Tutors</h3>
-                  <p className="text-sm text-slate-500 mt-1">
-                    Approve tutors and Create classes
-                  </p>
-                </div>
+          <Link
+            href="/admin/tutors"
+            className="group block rounded-lg bg-white p-5 shadow-sm hover:shadow-lg transition-colors border border-transparent hover:border-slate-200"
+          >
+            <div className="flex items-center gap-4">
+              <div className="flex h-12 w-12 items-center justify-center rounded-md bg-gradient-to-br from-sky-500 to-indigo-600 text-white">
+                {/* tutor icon */}
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-6 w-6"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="1.5"
+                    d="M5.121 17.804A4 4 0 0110 15h4a4 4 0 014.879 2.804M15 11a3 3 0 10-6 0 3 3 0 006 0z"
+                  />
+                </svg>
               </div>
-            </a>
-  
-            <a
-              href="/admin/students"
-              className="group block rounded-lg bg-white p-5 shadow-sm hover:shadow-lg transition-colors border border-transparent hover:border-slate-200"
-            >
-              <div className="flex items-center gap-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-md bg-gradient-to-br from-emerald-500 to-teal-600 text-white">
-                  {/* students icon */}
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="h-6 w-6"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="1.5"
-                      d="M16 11V7a4 4 0 00-8 0v4M5 20h14"
-                    />
-                  </svg>
-                </div>
-                <div>
-                  <h3 className="text-lg font-medium text-slate-900">
-                    Students
-                  </h3>
-                  <p className="text-sm text-slate-500 mt-1">
-                    Approve students and Add students to classes
-                  </p>
-                </div>
+              <div>
+                <h3 className="text-lg font-medium text-slate-900">Tutors</h3>
+                <p className="text-sm text-slate-500 mt-1">
+                  Approve tutors and Create classes
+                </p>
               </div>
-            </a>
+            </div>
+          </Link>
 
-            <a
-              href="/admin/lessons"
-              className="group block rounded-lg bg-white p-5 shadow-sm hover:shadow-lg transition-colors border border-transparent hover:border-slate-200"
-            >
-              <div className="flex items-center gap-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-md bg-gradient-to-br from-orange-500 to-rose-500 text-white">
-                  {/* lessons icon */}
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="h-6 w-6"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="1.5"
-                      d="M8 7V3m8 4V3M3 21h18M21 7l-9 6-9-6"
-                    />
-                  </svg>
-                </div>
-                <div>
-                  <h3 className="text-lg font-medium text-slate-900">
-                    Lessons
-                  </h3>
-                  <p className="text-sm text-slate-500 mt-1">
-                    View lessons tutors have had
-                  </p>
-                </div>
+          <Link
+            href="/admin/students"
+            className="group block rounded-lg bg-white p-5 shadow-sm hover:shadow-lg transition-colors border border-transparent hover:border-slate-200"
+          >
+            <div className="flex items-center gap-4">
+              <div className="flex h-12 w-12 items-center justify-center rounded-md bg-gradient-to-br from-emerald-500 to-teal-600 text-white">
+                {/* students icon */}
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-6 w-6"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="1.5"
+                    d="M16 11V7a4 4 0 00-8 0v4M5 20h14"
+                  />
+                </svg>
               </div>
-            </a>
+              <div>
+                <h3 className="text-lg font-medium text-slate-900">Students</h3>
+                <p className="text-sm text-slate-500 mt-1">
+                  Approve students and Add students to classes
+                </p>
+              </div>
+            </div>
+          </Link>
 
-            <a
-              href="/admin/classes"
-              className="group block rounded-lg bg-white p-5 shadow-sm hover:shadow-lg transition-colors border border-transparent hover:border-slate-200"
-            >
-              <div className="flex items-center gap-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-md bg-gradient-to-br from-violet-500 to-purple-600 text-white">
-                  {/* classes icon */}
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="h-6 w-6"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="1.5"
-                      d="M4 6h16M4 10h16M4 14h16M4 18h16"
-                    />
-                  </svg>
-                </div>
-                <div>
-                  <h3 className="text-lg font-medium text-slate-900">
-                    Classes
-                  </h3>
-                  <p className="text-sm text-slate-500 mt-1">
-                    Manage classes, Pay tutors and Delete classes
-                  </p>
-                </div>
+          <Link
+            href="/admin/lessons"
+            className="group block rounded-lg bg-white p-5 shadow-sm hover:shadow-lg transition-colors border border-transparent hover:border-slate-200"
+          >
+            <div className="flex items-center gap-4">
+              <div className="flex h-12 w-12 items-center justify-center rounded-md bg-gradient-to-br from-orange-500 to-rose-500 text-white">
+                {/* lessons icon */}
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-6 w-6"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="1.5"
+                    d="M8 7V3m8 4V3M3 21h18M21 7l-9 6-9-6"
+                  />
+                </svg>
               </div>
-            </a>
+              <div>
+                <h3 className="text-lg font-medium text-slate-900">Lessons</h3>
+                <p className="text-sm text-slate-500 mt-1">
+                  View lessons tutors have had
+                </p>
+              </div>
+            </div>
+          </Link>
 
-            <a
-              href="/admin/recieved-pay"
-              className="group block rounded-lg bg-white p-5 shadow-sm hover:shadow-lg transition-colors border border-transparent hover:border-slate-200"
-            >
-              <div className="flex items-center gap-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-md bg-gradient-to-br from-cyan-500 to-sky-600 text-white">
-                  {/* received payments icon */}
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="h-6 w-6"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="1.5"
-                      d="M12 8c-3.866 0-7 1.79-7 4s3.134 4 7 4 7-1.79 7-4-3.134-4-7-4zM12 4v4"
-                    />
-                  </svg>
-                </div>
-                <div>
-                  <h3 className="text-lg font-medium text-slate-900">
-                    Received Payments
-                  </h3>
-                  <p className="text-sm text-slate-500 mt-1">
-                    Records of payments you received
-                  </p>
-                </div>
+          <Link
+            href="/admin/classes"
+            className="group block rounded-lg bg-white p-5 shadow-sm hover:shadow-lg transition-colors border border-transparent hover:border-slate-200"
+          >
+            <div className="flex items-center gap-4">
+              <div className="flex h-12 w-12 items-center justify-center rounded-md bg-gradient-to-br from-violet-500 to-purple-600 text-white">
+                {/* classes icon */}
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-6 w-6"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="1.5"
+                    d="M4 6h16M4 10h16M4 14h16M4 18h16"
+                  />
+                </svg>
               </div>
-            </a>
+              <div>
+                <h3 className="text-lg font-medium text-slate-900">Classes</h3>
+                <p className="text-sm text-slate-500 mt-1">
+                  Manage classes, Pay tutors and Delete classes
+                </p>
+              </div>
+            </div>
+          </Link>
 
-            <a
-              href="/admin/paid-tutors"
-              className="group block rounded-lg bg-white p-5 shadow-sm hover:shadow-lg transition-colors border border-transparent hover:border-slate-200"
-            >
-              <div className="flex items-center gap-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-md bg-gradient-to-br from-rose-500 to-pink-600 text-white">
-                  {/* paid tutors icon */}
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="h-6 w-6"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="1.5"
-                      d="M12 8c1.657 0 3-.895 3-2s-1.343-2-3-2-3 .895-3 2 1.343 2 3 2zM6 20v-2a4 4 0 014-4h4a4 4 0 014 4v2"
-                    />
-                  </svg>
-                </div>
-                <div>
-                  <h3 className="text-lg font-medium text-slate-900">
-                    Paid Tutors
-                  </h3>
-                  <p className="text-sm text-slate-500 mt-1">
-                    Tutors who have been paid
-                  </p>
-                </div>
+          <Link
+            href="/admin/recieved-pay"
+            className="group block rounded-lg bg-white p-5 shadow-sm hover:shadow-lg transition-colors border border-transparent hover:border-slate-200"
+          >
+            <div className="flex items-center gap-4">
+              <div className="flex h-12 w-12 items-center justify-center rounded-md bg-gradient-to-br from-cyan-500 to-sky-600 text-white">
+                {/* received payments icon */}
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-6 w-6"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="1.5"
+                    d="M12 8c-3.866 0-7 1.79-7 4s3.134 4 7 4 7-1.79 7-4-3.134-4-7-4zM12 4v4"
+                  />
+                </svg>
               </div>
-          </a>
+              <div>
+                <h3 className="text-lg font-medium text-slate-900">
+                  Received Payments
+                </h3>
+                <p className="text-sm text-slate-500 mt-1">
+                  Records of payments you received
+                </p>
+              </div>
+            </div>
+          </Link>
+
+          <Link
+            href="/admin/paid-tutors"
+            className="group block rounded-lg bg-white p-5 shadow-sm hover:shadow-lg transition-colors border border-transparent hover:border-slate-200"
+          >
+            <div className="flex items-center gap-4">
+              <div className="flex h-12 w-12 items-center justify-center rounded-md bg-gradient-to-br from-rose-500 to-pink-600 text-white">
+                {/* paid tutors icon */}
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-6 w-6"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="1.5"
+                    d="M12 8c1.657 0 3-.895 3-2s-1.343-2-3-2-3 .895-3 2 1.343 2 3 2zM6 20v-2a4 4 0 014-4h4a4 4 0 014 4v2"
+                  />
+                </svg>
+              </div>
+              <div>
+                <h3 className="text-lg font-medium text-slate-900">
+                  Paid Tutors
+                </h3>
+                <p className="text-sm text-slate-500 mt-1">
+                  Tutors who have been paid
+                </p>
+              </div>
+            </div>
+          </Link>
         </div>
       </div>
     </div>

@@ -1,19 +1,16 @@
 import EmailFooter from "@/components/email-components/EmailFooter";
 import {
   Body,
-  Button,
-  Column,
   Container,
   Head,
   Hr,
   Html,
-  Img,
-  Link,
   Preview,
-  Row,
   Section,
   Tailwind,
   Text,
+  Button,
+  Img,
 } from "@react-email/components";
 import * as React from "react";
 
@@ -114,9 +111,4 @@ const button = {
 const hr = {
   borderColor: "#e5e7eb",
   margin: "20px 0",
-};
-
-const footer = {
-  color: "#6b7280",
-  fontSize: "12px",
 };

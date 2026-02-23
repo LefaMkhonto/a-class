@@ -10,10 +10,16 @@ import {
   studentLessonMembership,
   lessons,
   subjects,
+  recievedPay,
+  paymentsMade,
 } from "@/src/db/schema";
 import { eq, and } from "drizzle-orm";
 
 const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
+
+// Hourly billing constants (ZAR)
+const STUDENT_HOURLY_RATE = 125;
+const TUTOR_HOURLY_RATE = 75;
 
 export const confirmLesson = async (values: any) => {
   const validatedFields = confirmLessonSchema.safeParse(values);
@@ -24,7 +30,12 @@ export const confirmLesson = async (values: any) => {
 
   if (validatedFields.success) {
     try {
-      const { Students } = validatedFields.data;
+      const { Students, hoursCompleted } = validatedFields.data;
+
+      // Validate hoursCompleted
+      if (!hoursCompleted || hoursCompleted <= 0) {
+        return { error: "Invalid hours completed" };
+      }
 
       // Get class info
       const classInfo = await db.query.classes.findFirst({
@@ -46,6 +57,12 @@ export const confirmLesson = async (values: any) => {
           })
         : null;
 
+      // Get tutor's hourly rate (use override if set, otherwise use default)
+      const tutorHourlyRate =
+        classInfo.tutor_hourly_rate_override ||
+        tutor?.default_hourly_rate ||
+        TUTOR_HOURLY_RATE;
+
       // Fetch all student info once
       const studentInfos = await Promise.all(
         Students.map((studentId: string) =>
@@ -60,11 +77,11 @@ export const confirmLesson = async (values: any) => {
         validStudents.map((student: any) => [student.id, student]),
       );
 
-      // Update class completed_lessons count
+      // Update class completed hours count
       await db
         .update(classes)
         .set({
-          completed_lessons: (classInfo.completed_lessons || 0) + 1,
+          hours_completed: (classInfo.hours_completed || 0) + hoursCompleted,
         })
         .where(eq(classes.id, classInfo.id))
         .returning();
@@ -109,6 +126,18 @@ export const confirmLesson = async (values: any) => {
               return null;
             }
 
+            // Determine student hourly rate for this class
+            const studentRateOverride =
+              membership.price_override || classInfo.price_override || 0;
+            const studentHourlyRate =
+              studentRateOverride > 0
+                ? studentRateOverride
+                : STUDENT_HOURLY_RATE;
+
+            // Calculate charges and payouts for this lesson session
+            const totalStudentCharge = hoursCompleted * studentHourlyRate;
+            const totalTutorPayout = hoursCompleted * tutorHourlyRate;
+
             // Create lesson record
             await db
               .insert(lessons)
@@ -122,22 +151,58 @@ export const confirmLesson = async (values: any) => {
               })
               .returning();
 
-            // Update membership completed lessons
+            // Create payment record for student (received pay)
+            await db.insert(recievedPay).values({
+              parent_id: student.profile_id,
+              subject: classInfo.subject,
+              grade: numericGrade,
+              student_id: studentId,
+              membership_id: membership.id,
+              hours_confirmed: hoursCompleted,
+              number_of_hours_booked: hoursCompleted,
+              price_per_hour: studentHourlyRate,
+              student_rate_used: studentHourlyRate,
+              total_student_charge: totalStudentCharge,
+              total_tutor_payout: totalTutorPayout,
+              tutor_rate_used: tutorHourlyRate,
+              amount: totalStudentCharge,
+              created_at: new Date().toISOString(),
+              updated_at: new Date().toISOString(),
+            });
+
+            // Create payment record for tutor (paid)
+            if (tutor?.id) {
+              await db.insert(paymentsMade).values({
+                tutor_id: tutor.id,
+                membership_id: membership.id,
+                subject: classInfo.subject,
+                grade: numericGrade,
+                hours_confirmed: hoursCompleted,
+                tutor_rate_used: tutorHourlyRate,
+                total_tutor_payout: totalTutorPayout,
+                amount: totalTutorPayout,
+                created_at: new Date().toISOString(),
+                updated_at: new Date().toISOString(),
+              });
+            }
+
+            // Update membership completed hours
             await db
               .update(studentLessonMembership)
               .set({
-                number_of_lessons_comp:
-                  (membership.number_of_lessons_comp || 0) + 1,
+                number_of_hours_completed:
+                  (membership.number_of_hours_completed || 0) + hoursCompleted,
               })
               .where(eq(studentLessonMembership.id, membership.id))
               .returning();
 
-            const totalBooked = membership.number_of_lessons_booked || 0;
-            const totalCompleted = (membership.number_of_lessons_comp || 0) + 1;
-            const remainingLessons = totalBooked - totalCompleted;
+            const totalBooked = membership.number_of_hours_booked || 0;
+            const totalCompleted =
+              (membership.number_of_hours_completed || 0) + hoursCompleted;
+            const remainingHours = totalBooked - totalCompleted;
 
             if (student.email_for_lesson) {
-              if (remainingLessons === 1) {
+              if (remainingHours === 1) {
                 await fetch(`${baseUrl}/api/emails/lessonsAlmostComplete`, {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
@@ -151,7 +216,7 @@ export const confirmLesson = async (values: any) => {
                 });
               }
 
-              if (remainingLessons === 0) {
+              if (remainingHours === 0) {
                 await fetch(`${baseUrl}/api/emails/lessonsComplete`, {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
@@ -191,11 +256,16 @@ export const confirmLesson = async (values: any) => {
             studentNames,
             subject: subjectLabel,
             tutorName: tutorInfo?.name,
+            hoursCompleted,
           }),
         });
       }
 
-      return { success: true };
+      return {
+        success: true,
+        hoursConfirmed: hoursCompleted,
+        message: `Successfully confirmed lesson for ${hoursCompleted} hour(s)`,
+      };
     } catch (error: any) {
       console.error("Error confirming lesson:", error);
       return { error: error.message || "An error occurred" };

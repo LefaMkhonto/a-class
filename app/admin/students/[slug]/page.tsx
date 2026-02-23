@@ -1,6 +1,6 @@
 export const dynamic = "force-dynamic";
 
-import { classesColumns, Classes } from "./columns";
+import { classesColumns } from "./columns";
 import { DataTable } from "./data-table";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -23,8 +23,13 @@ async function getData(slug: string) {
   return data.data;
 }
 
-export default async function Page({ params }: { params: { slug: string } }) {
-  const data = await getData(params.slug);
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const data = await getData(slug);
   const classes = data.flattenedMemberships;
 
   return (

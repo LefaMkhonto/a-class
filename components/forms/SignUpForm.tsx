@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -12,7 +11,6 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import * as React from "react";
-import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -25,6 +23,7 @@ import { Eye } from "lucide-react";
 import { EyeOff } from "lucide-react";
 import Link from "next/link";
 import { Checkbox } from "../ui/checkbox";
+import { FormDescription } from "@/components/ui/form";
 
 export default function SignUpForm() {
   const [isPending, startTransition] = useTransition();
@@ -32,7 +31,6 @@ export default function SignUpForm() {
   const [success, setSuccess] = useState<string | undefined>("");
   const [showPassword, setShowPassword] = useState(false);
 
-  const router = useRouter();
   const form = useForm<z.infer<typeof signupSchema>>({
     resolver: zodResolver(signupSchema),
     defaultValues: {

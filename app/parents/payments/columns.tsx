@@ -1,6 +1,5 @@
 "use client";
 
-import { Checkbox } from "@/components/ui/checkbox";
 import { ColumnDef } from "@tanstack/react-table";
 
 // This type is used to define the shape of our data.
@@ -10,8 +9,10 @@ export type classes = {
   status: string;
   subjectLable: string;
   grade: number;
-  no_lessons_booked: number;
-  no_lessons_comp: number;
+  number_of_hours_booked: number;
+  number_of_hours_completed: number;
+  special_case?: string;
+  price_per_hour?: number;
 };
 
 const parsePaymentDate = (value: unknown): Date | null => {
@@ -51,17 +52,6 @@ const parsePaymentDate = (value: unknown): Date | null => {
 const startOfDay = (date: Date) =>
   new Date(date.getFullYear(), date.getMonth(), date.getDate());
 
-const endOfDay = (date: Date) =>
-  new Date(
-    date.getFullYear(),
-    date.getMonth(),
-    date.getDate(),
-    23,
-    59,
-    59,
-    999,
-  );
-
 export const classesColumns: ColumnDef<classes>[] = [
   {
     accessorKey: "date",
@@ -94,15 +84,31 @@ export const classesColumns: ColumnDef<classes>[] = [
     },
   },
   {
-    accessorKey: "number_of_lessons_booked",
-    header: "No. of Lessons Booked",
+    accessorKey: "number_of_hours_booked",
+    header: "Hours Booked",
   },
   {
     accessorKey: "amount",
-    header: "Amount (R)",
+    header: "Amount (ZAR)",
     cell: ({ row }) => {
       const amount = row.getValue("amount") as number;
-      return amount ? amount.toFixed(2) : "0.00";
+      return amount ? `R${amount.toFixed(2)}` : "R0.00";
+    },
+  },
+  {
+    accessorKey: "price_per_hour",
+    header: "Hourly Rate (R)",
+    cell: ({ row }) => {
+      const price = (row.getValue("price_per_hour") as number) ?? 0;
+      return `R${price.toFixed(2)}/hr`;
+    },
+  },
+  {
+    accessorKey: "special_case",
+    header: "Special Case",
+    cell: ({ row }) => {
+      const value = (row.getValue("special_case") as string) ?? "";
+      return value ? value : "Standard";
     },
   },
   {

@@ -38,7 +38,9 @@ export const checkout = async (values: any) => {
     }> = [];
     const selectedMembershipIds: string[] = [];
     let totalLessons = 0;
+    let totalAmount = 0;
     const tutorProfileIds = new Set<string>();
+    let selectedSpecialCase: string | null = null;
 
     // Get all memberships for parent's students
     const allMemberships = await db.query.studentLessonMembership.findMany({
@@ -64,6 +66,29 @@ export const checkout = async (values: any) => {
           continue;
         }
 
+        // Assumption: empty string means a normal class (no special case).
+        const specialCase =
+          membership.special_case || classInfo.special_case || "";
+        const priceOverride =
+          membership.price_override || classInfo.price_override || 0;
+        const pricePerLesson = priceOverride > 0 ? priceOverride : LESSON_PRICE;
+
+        // Special case payments cannot mix with normal classes or other types.
+        if (selectedSpecialCase === null) {
+          selectedSpecialCase = specialCase;
+        } else if (selectedSpecialCase !== specialCase) {
+          return {
+            error:
+              "You cannot mix special case lessons with other lesson types in one payment.",
+          };
+        }
+
+        if (specialCase && pricePerLesson <= 0) {
+          return {
+            error: "Special case lessons require a valid price override.",
+          };
+        }
+
         const tutor = await db.query.tutors.findFirst({
           where: eq(tutors.id, membership.tutor_id),
         });
@@ -77,13 +102,14 @@ export const checkout = async (values: any) => {
         }
 
         totalLessons += noLessons;
+        totalAmount += noLessons * pricePerLesson;
         selectedMembershipIds.push(membershipId);
         tutorProfileIds.add(tutor.profile_id);
 
         results.push({
           membershipId,
           success: true,
-          amount: noLessons * LESSON_PRICE,
+          amount: noLessons * pricePerLesson,
         });
       }
     }
@@ -118,11 +144,10 @@ export const checkout = async (values: any) => {
       return { error: "Seller tradesafe token not found" };
     }
 
-    const total = totalLessons * LESSON_PRICE;
     const paymentMethodFee =
-      Math.round(total * PAYMENT_METHOD_FEE_PERCENT * 100) / 100;
-    const totalPayment = total + paymentMethodFee + TRANSACTION_FEE;
-    const totalWithFees = total + paymentMethodFee + TRANSACTION_FEE;
+      Math.round(totalAmount * PAYMENT_METHOD_FEE_PERCENT * 100) / 100;
+    const totalPayment = totalAmount + paymentMethodFee + TRANSACTION_FEE;
+    const totalWithFees = totalAmount + paymentMethodFee + TRANSACTION_FEE;
     const agentFee =
       totalLessons * AGENT_FEE_PER_LESSON + paymentMethodFee + TRANSACTION_FEE;
 

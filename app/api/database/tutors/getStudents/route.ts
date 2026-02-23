@@ -36,8 +36,8 @@ export async function GET(request: Request) {
 
             if (
               membership &&
-              membership?.number_of_lessons_booked >
-                membership?.number_of_lessons_comp
+              membership?.number_of_hours_booked >
+                membership?.number_of_hours_completed
             ) {
               return { id: student_id, student_name: student?.student_name };
             }

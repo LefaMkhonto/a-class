@@ -26,6 +26,33 @@ export const addToClass = async (values: any) => {
         return { error: "Class not found!" };
       }
 
+      // Get student info
+      const existingStudent = await db.query.students.findFirst({
+        where: eq(students.id, values.ID),
+      });
+
+      if (!existingStudent) {
+        return { error: "Student not found!" };
+      }
+
+      // Assumption: empty string means a normal class (no special case).
+      const studentSpecialCase = existingStudent.special_case || "";
+      const classSpecialCase = existingClass.special_case || "";
+
+      // Special case classes must match the student's special case.
+      if (studentSpecialCase !== classSpecialCase) {
+        return {
+          error:
+            "Student special case does not match the selected class special case.",
+        };
+      }
+
+      if (classSpecialCase && !((existingClass.price_override ?? 0) > 0)) {
+        return {
+          error: "Special case classes require a price override.",
+        };
+      }
+
       // Check if student is already in class
       const inClass = existingClass.student_ids?.some(
         (student_id: any) => student_id === values.ID,
@@ -46,7 +73,7 @@ export const addToClass = async (values: any) => {
           .where(eq(classes.id, Class))
           .returning();
 
-        // Create membership
+        // Create membership with the class special case and price override.
         if (existingClass.tutor_id) {
           await db
             .insert(studentLessonMembership)
@@ -54,14 +81,11 @@ export const addToClass = async (values: any) => {
               student_id: values.ID,
               classes_id: Class,
               tutor_id: existingClass.tutor_id,
+              special_case: classSpecialCase,
+              price_override: existingClass.price_override || 0,
             })
             .returning();
         }
-
-        // Get student info
-        const existingStudent = await db.query.students.findFirst({
-          where: eq(students.id, values.ID),
-        });
 
         // Add class subject to student subjects if not already there
         if (

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/src/db";
 import { varsity } from "@/src/db/schema";
 
-export async function GET(request: Request) {
+export async function GET() {
   try {
     const varsitiesData = await db.select().from(varsity);
 
@@ -10,7 +10,7 @@ export async function GET(request: Request) {
   } catch (error: any) {
     return NextResponse.json(
       { success: false, error: error.message },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

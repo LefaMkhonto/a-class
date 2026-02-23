@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/src/db";
 import { eq } from "drizzle-orm";
-import { tutors, lessons, subjects, profiles } from "@/src/db/schema";
+import { lessons, subjects, tutors } from "@/src/db/schema";
 import { format } from "date-fns";
 
 const formatTime = (timestamp: Date | null) => {

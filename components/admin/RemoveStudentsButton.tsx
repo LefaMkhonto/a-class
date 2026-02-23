@@ -1,30 +1,20 @@
 "use client";
 
-import {
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { Button } from "../ui/button";
-import { Input } from "../ui/input";
+
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
+  FormDescription,
 } from "@/components/ui/form";
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, SubmitHandler } from "react-hook-form";
-import { Check, ChevronsUpDown } from "lucide-react";
+import { useForm } from "react-hook-form";
+
 import { z } from "zod";
-import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import CustomAlertDialog from "../custom/CustomAlertDialogue";
 import { FormError } from "../custom/customFormError";
@@ -74,9 +64,7 @@ export default function RemoveStudentsButton({ classID }: removeStudentProps) {
     }
     fetchData();
     setFetchingStudents(false);
-  }, []);
-
-  const router = useRouter();
+  }, [baseUrl, classID]);
 
   async function onSubmit(values: z.infer<typeof removeStudentsSchema>) {
     setLoading(true);
@@ -100,11 +88,6 @@ export default function RemoveStudentsButton({ classID }: removeStudentProps) {
       });
     });
   }
-
-  const handleClickRed = async () => {
-    setOpen(false);
-    setLoading(true);
-  };
 
   const openDialog = () => {
     setLoading(false);

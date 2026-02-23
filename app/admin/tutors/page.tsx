@@ -1,9 +1,10 @@
 import { tutorColumns, Tutors } from "./columns";
 import { DataTable } from "./data-table";
-import { getCurrentUserEmail } from "@/lib/get-current-user";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
+
+export const dynamic = "force-dynamic";
 
 async function getData(): Promise<Tutors[]> {
   const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
@@ -17,18 +18,7 @@ async function getData(): Promise<Tutors[]> {
 }
 
 export default async function DemoPage() {
-  const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
   const data = await getData();
-  const userEmail = await getCurrentUserEmail();
-  const res = await fetch(
-    `${baseUrl}/api/database/user/getUserByEmail?email=${userEmail}`,
-  );
-  const info = await res.json();
-  if (info.success != true) {
-    console.error("Error:", info.error);
-  }
-  const user = info.data;
-  // Middleware handles admin check, but we keep this for extra safety
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-green-50 to-white">

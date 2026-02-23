@@ -5,7 +5,7 @@ const resend = new Resend(process.env.RESEND_API_KEY);
 
 export async function POST(request: Request) {
   try {
-    const { emails, link, classId, studentNames } = await request.json();
+    const { emails, link, studentNames } = await request.json();
 
     // If studentNames is provided, send individual emails with student names
     // Otherwise, send generic emails to all addresses

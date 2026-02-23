@@ -22,35 +22,38 @@ export default function PayLessonsForm({ userID }: PayLessonsProps) {
   } | null>(null);
 
   useEffect(() => {
-    fetchClasses();
-  }, []);
+    async function fetchClasses() {
+      try {
+        const res = await fetch(
+          `${baseUrl}/api/database/parents/getClasses?user_id=${userID}`,
+        );
+        const data = await res.json();
+        if (data.success != true) {
+          console.error("Error:", data.error);
+        }
+        const classes = data.data;
+        console.log("Form data:", { classes: data.data });
+        const membershipIDs = classes.map(
+          (item: { membership: { id: string } }) => item.membership.id,
+        );
+        const schema = generatePaymentSchema(membershipIDs);
+        const defaultValues = Object.fromEntries(
+          membershipIDs.map((id: any) => [id, 0]),
+        );
 
-  async function fetchClasses() {
-    try {
-      const res = await fetch(
-        `${baseUrl}/api/database/parents/getClasses?user_id=${userID}`,
-      );
-      const data = await res.json();
-      if (data.success != true) {
-        console.error("Error:", data.error);
+        setFormData({ schema, defaultValues, classes: data.data });
+        setLoading(false);
+        console.log("Form data:", {
+          schema,
+          defaultValues,
+          classes: data.data,
+        });
+      } catch (error) {
+        console.error("Error fetching classes:", error);
       }
-      const classes = data.data;
-      console.log("Form data:", { classes: data.data });
-      const membershipIDs = classes.map(
-        (item: { membership: { id: string } }) => item.membership.id,
-      );
-      const schema = generatePaymentSchema(membershipIDs);
-      const defaultValues = Object.fromEntries(
-        membershipIDs.map((id: any) => [id, 0]),
-      );
-
-      setFormData({ schema, defaultValues, classes: data.data });
-      setLoading(false);
-      console.log("Form data:", { schema, defaultValues, classes: data.data });
-    } catch (error) {
-      console.error("Error fetching classes:", error);
     }
-  }
+    fetchClasses();
+  }, [baseUrl, userID]);
 
   if (loading || !formData) {
     return <p>Loading form...</p>;

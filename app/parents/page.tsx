@@ -233,6 +233,38 @@ export default async function ParentsPage() {
               </div>
             </div>
           </a>
+
+          <a
+            href="/parents/guide"
+            className="group block rounded-lg bg-white p-6 shadow-md hover:shadow-xl transition-all border border-gray-200 hover:border-green-500"
+          >
+            <div className="flex items-center gap-4">
+              <div className="flex h-14 w-14 items-center justify-center rounded-lg bg-gradient-to-br from-cyan-500 to-blue-600 text-white shadow-lg">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-7 w-7"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
+                </svg>
+              </div>
+              <div>
+                <h3 className="text-lg font-semibold text-gray-900 group-hover:text-green-700">
+                  Guide
+                </h3>
+                <p className="text-sm text-gray-600 mt-1">
+                  Learn how it all works
+                </p>
+              </div>
+            </div>
+          </a>
         </div>
       </div>
     </div>

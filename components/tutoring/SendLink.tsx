@@ -1,53 +1,26 @@
 "use client";
 
 import {
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { Button } from "../ui/button";
-import { Input } from "../ui/input";
-import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
+  FormDescription,
 } from "@/components/ui/form";
-import { Search } from "lucide-react";
-import { cn } from "@/lib/utils";
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-} from "@/components/ui/command";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import AlertDialogue from "@/components/common/AlertDialogue";
+import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, SubmitHandler } from "react-hook-form";
-import { Check, ChevronsUpDown } from "lucide-react";
+import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { sendLinkSchema } from "@/validation/send-link";
 import CustomAlertDialog from "../custom/CustomAlertDialogue";
 import { FormError } from "../custom/customFormError";
 import { FormSuccess } from "../custom/customFormSuccess";
 import { sendLink } from "@/actions/send-link";
-import { Checkbox } from "../ui/checkbox";
 
 interface sendLinkProps {
   classID: string;
@@ -93,9 +66,8 @@ export default function SendLink({ classID }: sendLinkProps) {
       }
     }
     fetchData();
-  }, []);
+  }, [baseUrl, classID]);
 
-  const router = useRouter();
 
   async function onSubmit(values: z.infer<typeof sendLinkSchema>) {
     console.log("submit button clicked");

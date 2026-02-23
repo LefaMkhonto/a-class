@@ -1,25 +1,14 @@
 "use client";
 
-import {
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { Button } from "../ui/button";
-import { Input } from "../ui/input";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   Command,
@@ -34,13 +23,11 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import AlertDialogue from "@/components/common/AlertDialogue";
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, SubmitHandler } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { Check, ChevronsUpDown } from "lucide-react";
 import { z } from "zod";
-import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 
 import CustomAlertDialog from "../custom/CustomAlertDialogue";
@@ -75,7 +62,7 @@ export default function AddToClass({ ID }: AddToClassProps) {
     async function fetchData() {
       try {
         const classRes = await fetch(
-          `${baseUrl}/api/database/classes/getClasses`,
+          `${baseUrl}/api/database/classes/getClasses?student_id=${ID}`,
         );
         const classData = await classRes.json();
 
@@ -88,9 +75,7 @@ export default function AddToClass({ ID }: AddToClassProps) {
       }
     }
     fetchData();
-  }, []);
-
-  const router = useRouter();
+  }, [baseUrl, ID]);
 
   async function onSubmit(values: z.infer<typeof AddToClassSchema>) {
     console.log("submit button clicked");
@@ -115,11 +100,6 @@ export default function AddToClass({ ID }: AddToClassProps) {
       });
     });
   }
-
-  const handleClickRed = async () => {
-    setOpen(false);
-    setLoading(true);
-  };
 
   const openDialog = () => {
     setLoading(false);
@@ -171,20 +151,21 @@ export default function AddToClass({ ID }: AddToClassProps) {
                                 )}
                               >
                                 {field.value
-                                  ? classes.find(
-                                      (lesson: any) =>
-                                        lesson.id === field.value,
-                                    )?.subjectLable +
-                                    " - " +
-                                    classes.find(
-                                      (lesson: any) =>
-                                        lesson.id === field.value,
-                                    )?.grade +
-                                    " - " +
-                                    classes.find(
-                                      (lesson: any) =>
-                                        lesson.id === field.value,
-                                    )?.tutor_name
+                                  ? (() => {
+                                      const selected = classes.find(
+                                        (lesson: any) =>
+                                          lesson.id === field.value,
+                                      );
+                                      const specialCaseLabel =
+                                        selected?.special_case
+                                          ? ` (${selected.special_case})`
+                                          : "";
+                                      const priceLabel =
+                                        selected?.price_override > 0
+                                          ? ` - R${selected.price_override}`
+                                          : "";
+                                      return `${selected?.subjectLable} - ${selected?.grade} - ${selected?.tutor_name}${specialCaseLabel}${priceLabel}`;
+                                    })()
                                   : "Select Class..."}
                                 <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                               </Button>
@@ -213,7 +194,7 @@ export default function AddToClass({ ID }: AddToClassProps) {
                                             : "opacity-0",
                                         )}
                                       />
-                                      {`${lesson.subjectLable} - ${lesson.grade} - ${lesson.tutor_name}`}
+                                      {`${lesson.subjectLable} - ${lesson.grade} - ${lesson.tutor_name}${lesson.special_case ? ` (${lesson.special_case})` : ""}${lesson.price_override > 0 ? ` - R${lesson.price_override}` : ""}`}
                                     </CommandItem>
                                   ))}
                                 </CommandGroup>

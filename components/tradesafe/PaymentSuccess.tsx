@@ -8,12 +8,15 @@ import { useSearchParams } from "next/navigation";
 import { FormSuccess } from "@/components/custom/customFormSuccess";
 import { FormError } from "@/components/custom/customFormError";
 import { Suspense } from "react";
-import { payLesson } from "@/actions/pay-lesson";
+import { processPaymentSuccess } from "@/actions/process-payment-success";
 import { ArrowLeft, CheckCircle2 } from "lucide-react";
 
 export default function PaymentSuccess() {
   const [error, setError] = useState<string | undefined>("");
   const [success, setSuccess] = useState<string | undefined>("");
+  const [transactionType, setTransactionType] = useState<
+    "LESSON_PAYMENT" | "TUTOR_PAYOUT" | undefined
+  >(undefined);
   const searchParams = useSearchParams();
 
   const transactionId = searchParams?.get("transactionId");
@@ -27,20 +30,35 @@ export default function PaymentSuccess() {
 
     console.log("Processing transaction:", transactionId);
 
-    payLesson(transactionId)
+    processPaymentSuccess(transactionId)
       .then((data) => {
+        if (
+          data.transactionType === "TUTOR_PAYOUT" ||
+          data.transactionType === "LESSON_PAYMENT"
+        ) {
+          setTransactionType(data.transactionType);
+        }
+
         if ("error" in data && data.error) {
           setError(data.error);
           setSuccess(undefined);
-        } else if ("success" in data && data.success) {
-          setSuccess(
-            "Payment processed successfully! Your lessons have been added.",
-          );
-          setError(undefined);
-        } else {
-          setError("Unexpected response from server");
-          setSuccess(undefined);
+          return;
         }
+
+        if (data.success) {
+          if (data.transactionType === "TUTOR_PAYOUT") {
+            setSuccess("Tutor payout processed successfully.");
+          } else {
+            setSuccess(
+              "Payment processed successfully! Your lessons have been added.",
+            );
+          }
+          setError(undefined);
+          return;
+        }
+
+        setError("Unexpected response from server");
+        setSuccess(undefined);
       })
       .catch((err) => {
         console.error("Error processing payment:", err);
@@ -94,8 +112,9 @@ export default function PaymentSuccess() {
                   <FormSuccess message={success} />
                   <div className="rounded-lg bg-green-50 p-4 border border-green-200">
                     <p className="text-sm text-green-700">
-                      Your lessons are now active. You can view them in your
-                      account dashboard.
+                      {transactionType === "TUTOR_PAYOUT"
+                        ? "Tutor payouts are now recorded."
+                        : "Your lessons are now active. You can view them in your account dashboard."}
                     </p>
                   </div>
                 </div>
@@ -108,10 +127,18 @@ export default function PaymentSuccess() {
                 asChild
               >
                 <Link
-                  href="/parents/pay"
+                  href={
+                    transactionType === "TUTOR_PAYOUT"
+                      ? "/admin/classes"
+                      : "/parents/pay"
+                  }
                   className="flex items-center justify-center"
                 >
-                  <span>Back to Lessons</span>
+                  <span>
+                    {transactionType === "TUTOR_PAYOUT"
+                      ? "Back to Admin"
+                      : "Back to Lessons"}
+                  </span>
                 </Link>
               </Button>
               <Button

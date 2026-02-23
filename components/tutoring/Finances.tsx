@@ -2,14 +2,10 @@
 
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { Input } from "@/components/ui/input";
 import * as React from "react";
-import { startTransition, useState } from "react";
-import { useRouter } from "next/navigation";
-import AlertDialogue from "@/components/common/AlertDialogue";
-import CustomeAlertDialogFunction from "@/components/custom/CustomAlertDialogFunction";
-import { tokenAccountWithdraw } from "@/src/graphql/mutations/token-account-withdraw";
+import { useState, useTransition } from "react";
 import CustomeAlertDialogContent from "../custom/CustomAlertDialogContent";
+import AlertDialogue from "@/components/common/AlertDialogue";
 import { withdrawFunds } from "@/actions/withdraw-funds";
 
 interface FinanceDetailsProps {
@@ -22,7 +18,7 @@ interface FinanceDetailsProps {
 }
 
 export default function FinanceDetails(props: FinanceDetailsProps) {
-  const router = useRouter();
+  const [, startTransition] = useTransition();
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState(
@@ -31,11 +27,6 @@ export default function FinanceDetails(props: FinanceDetailsProps) {
   const [description, setDescription] = useState(
     "The funds should reflect in you account in 3-5 working days.",
   );
-
-  const handleClickRed = async () => {
-    setOpen(true);
-    setLoading(false);
-  };
 
   const handleSubmit = () => {
     setOpen(true);
@@ -54,10 +45,6 @@ export default function FinanceDetails(props: FinanceDetailsProps) {
         }
       });
     });
-  };
-
-  const cancel = () => {
-    setOpen(false);
   };
 
   return (

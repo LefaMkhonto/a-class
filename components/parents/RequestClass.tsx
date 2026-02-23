@@ -1,17 +1,15 @@
 "use client";
 
 import { Button } from "../ui/button";
-import { Input } from "../ui/input";
+
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   Command,
@@ -26,20 +24,16 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import AlertDialogue from "@/components/common/AlertDialogue";
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, SubmitHandler } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { Check, ChevronsUpDown } from "lucide-react";
 import { z } from "zod";
-import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 
 import CustomAlertDialog from "../custom/CustomAlertDialogue";
 import { FormError } from "../custom/customFormError";
 import { FormSuccess } from "../custom/customFormSuccess";
-
-import { createClass } from "@/actions/create-class";
 import { RequestLessonSchema } from "@/validation/request-lesson";
 import { requestLesson } from "@/actions/request-lesson";
 
@@ -96,9 +90,8 @@ export default function RequestLessonButton({ ID }: requestLessonProps) {
       }
     }
     fetchData();
-  }, []);
+  }, [baseUrl, ID]);
 
-  const router = useRouter();
 
   async function onSubmit(values: z.infer<typeof RequestLessonSchema>) {
     console.log("submit button clicked");

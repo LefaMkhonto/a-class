@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { banks } from "@/src/db/schema";
 import { db } from "@/src/db";
 
-export async function GET(request: Request) {
+export async function GET() {
   try {
     const banksData = await db.select().from(banks);
 

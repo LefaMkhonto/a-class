@@ -1,11 +1,6 @@
-import { Section, Row, Column, Img, Text, Link } from "@react-email/components";
+import { Section, Row, Column, Text, Link } from "@react-email/components";
 
 export default function EmailFooter() {
-  // const baseUrl = process.env.VERCEL_URL
-  //   ? `https://${process.env.VERCEL_URL}`
-  //   : "https://i.postimg.cc";
-  const baseUrl = "https://i.postimg.cc";
-
   return (
     <Section>
       <Row>
@@ -21,10 +16,10 @@ export default function EmailFooter() {
             src={"/PPLogo(black).svg"}
           /> */}
           <Text className="my-[8px] text-[12px] font-semibold leading-[24px] text-gray-900">
-            PagePeddle
+            Pens Up Tutoring
           </Text>
           <Text className="mb-[0px] mt-[4px] text-[12px] leading-[24px] text-gray-500">
-            Copyright &copy; 2025 Menseo
+            Copyright &copy; 2026 Pens Up Tutoring
             <br />
             All Rights Reserved
           </Text>
@@ -74,9 +69,9 @@ export default function EmailFooter() {
             <Text className="mb-[0px] underline mt-[4px] text-[12px] font-semibold leading-[24px] text-gray-500">
               <Link
                 className="text-gray-500"
-                href={`${process.env.NEXT_PUBLIC_BASE_URL}/terms-of-service`}
+                href={`${process.env.NEXT_PUBLIC_BASE_URL}/terms-of-use`}
               >
-                Terms of Service
+                Terms of Use
               </Link>
             </Text>
             <Text className="mb-[0px] underline mt-[4px] text-[12px] font-semibold leading-[24px] text-gray-500">

@@ -1,5 +1,4 @@
 import { Metadata } from "next";
-import { redirect } from "next/navigation";
 import LoginForm from "@/components/forms/LoginForm";
 
 export const metadata: Metadata = {

@@ -8,10 +8,13 @@ export type paidTutor = {
   id: string;
   date: Date;
   tutor_name: string;
-  completed_lessons: number;
+  hours_confirmed: number;
   subjectLabel: string;
   amount: number;
   grade: number;
+  special_case?: string;
+  tutor_hourly_rate?: number;
+  total_tutor_payout?: number;
 };
 
 const parsePaymentDate = (value: unknown): Date | null => {
@@ -39,8 +42,8 @@ export const paidTutorColumns: ColumnDef<paidTutor>[] = [
     },
   },
   {
-    accessorKey: "completed_lessons",
-    header: "Completed Lessons",
+    accessorKey: "hours_confirmed",
+    header: "Hours Confirmed",
   },
   {
     accessorKey: "subject",
@@ -57,10 +60,26 @@ export const paidTutorColumns: ColumnDef<paidTutor>[] = [
   },
   {
     accessorKey: "amount",
-    header: "Amount (R)",
+    header: "Amount (ZAR)",
     cell: ({ row }) => {
       const amount = (row.getValue("amount") as number) ?? 0;
       return `R${amount.toFixed(2)}`;
+    },
+  },
+  {
+    accessorKey: "tutor_hourly_rate",
+    header: "Hourly Rate (R)",
+    cell: ({ row }) => {
+      const rate = (row.getValue("tutor_hourly_rate") as number) ?? 0;
+      return `R${rate.toFixed(2)}/hr`;
+    },
+  },
+  {
+    accessorKey: "special_case",
+    header: "Special Case",
+    cell: ({ row }) => {
+      const value = (row.getValue("special_case") as string) ?? "";
+      return value ? value : "Standard";
     },
   },
   {

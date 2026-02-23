@@ -46,7 +46,21 @@ export default async function Page() {
     clientInfo = (await getClientToken(user?.tradesafe_token)) as ClientInfo;
   } catch (error) {
     console.error("Error getting client info:", error);
-    return { error: true };
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-green-50 to-white flex items-center justify-center">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold text-red-600 mb-4">
+            Error Loading Account
+          </h1>
+          <p className="text-gray-600">
+            Unable to load your financial information. Please try again later.
+          </p>
+          <Link href="/tutoring" className="mt-4 inline-block">
+            <Button>Return to Dashboard</Button>
+          </Link>
+        </div>
+      </div>
+    );
   }
 
   return (

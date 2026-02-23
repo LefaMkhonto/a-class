@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { db } from "@/src/db";
 import { eq, and } from "drizzle-orm";
 import {
-  classes,
   tutors,
   profiles,
   subjects,
@@ -12,10 +11,37 @@ import {
 
 export async function GET(request: Request) {
   try {
+    const { searchParams } = new URL(request.url);
+    const studentId = searchParams.get("student_id");
+
+    let studentSpecialCase = "";
+    if (studentId) {
+      const student = await db.query.students.findFirst({
+        where: eq(students.id, studentId),
+      });
+
+      if (!student) {
+        return NextResponse.json(
+          { success: false, error: "Student not found" },
+          { status: 404 },
+        );
+      }
+
+      studentSpecialCase = student.special_case || "";
+    }
+
     const ClassesData = await db.query.classes.findMany();
 
+    // Special case classes only show for students that match the same type.
+    const filteredClasses = studentId
+      ? ClassesData.filter((classItem: any) => {
+          const classSpecialCase = classItem.special_case || "";
+          return classSpecialCase === studentSpecialCase;
+        })
+      : ClassesData;
+
     const updatedClasses = await Promise.all(
-      ClassesData?.map(async (classItem: any) => {
+      filteredClasses?.map(async (classItem: any) => {
         const tutor = classItem.tutor_id
           ? await db.query.tutors.findFirst({
               where: eq(tutors.id, classItem.tutor_id),
@@ -52,13 +78,13 @@ export async function GET(request: Request) {
             let color = "text-red-500"; // Default to red if no memberships found
             if (memberships.length > 0) {
               const membership = memberships[0];
-              if (membership.number_of_lessons_booked) {
+              if (membership.number_of_hours_booked) {
                 if (
-                  membership.number_of_lessons_booked > 0 &&
-                  membership.number_of_lessons_booked !==
-                    membership.number_of_lessons_comp
+                  membership.number_of_hours_booked > 0 &&
+                  membership.number_of_hours_booked ===
+                    membership.number_of_hours_completed
                 ) {
-                  color = "text-green-500"; // Green if lessons booked and completed match
+                  color = "text-green-500"; // Green if hours booked and completed match
                 }
               }
             }

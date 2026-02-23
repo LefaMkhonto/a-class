@@ -8,6 +8,7 @@ const getTransactionQuery = gql`
       title
       description
       auxiliaryData
+      status
       parties {
         id
         role

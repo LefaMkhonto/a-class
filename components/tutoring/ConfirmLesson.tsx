@@ -1,37 +1,27 @@
 "use client";
 
-import {
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { Button } from "../ui/button";
-import { Input } from "../ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
+  FormDescription,
 } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, SubmitHandler } from "react-hook-form";
-import { Check, ChevronsUpDown } from "lucide-react";
+import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { confirmLessonSchema } from "@/validation/confirm-lesson";
 import CustomAlertDialog from "../custom/CustomAlertDialogue";
 import { FormError } from "../custom/customFormError";
 import { FormSuccess } from "../custom/customFormSuccess";
 import { confirmLesson } from "@/actions/confirm-lesson";
-import { Checkbox } from "../ui/checkbox";
+
 
 interface confirmLessonProps {
   classID: string;
@@ -51,6 +41,7 @@ export default function ConfirmLesson({ classID }: confirmLessonProps) {
   const form = useForm<z.infer<typeof confirmLessonSchema>>({
     defaultValues: {
       Students: [],
+      hoursCompleted: 1,
     },
     resolver: zodResolver(confirmLessonSchema),
   });
@@ -76,9 +67,8 @@ export default function ConfirmLesson({ classID }: confirmLessonProps) {
       }
     }
     fetchData();
-  }, []);
+  }, [baseUrl, classID]);
 
-  const router = useRouter();
 
   async function onSubmit(values: z.infer<typeof confirmLessonSchema>) {
     console.log("submit button clicked");
@@ -94,7 +84,7 @@ export default function ConfirmLesson({ classID }: confirmLessonProps) {
         setError(data.error);
 
         if (data.success === true) {
-          setSuccess("Successfully confirmed lesson");
+          setSuccess(data.message || "Successfully confirmed lesson");
           setLoading(false);
           setShowSubmit(false);
           setTimeout(() => window.location.reload(), 3000);
@@ -161,63 +151,92 @@ export default function ConfirmLesson({ classID }: confirmLessonProps) {
                     </p>
                   </div>
                 ) : (
-                  <FormField
-                    control={form.control}
-                    name="Students"
-                    render={() => (
-                      <FormItem>
-                        <FormLabel>Student(s)</FormLabel>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          {students.map((student: any) => (
-                            <FormField
-                              key={student.id}
-                              control={form.control}
-                              name="Students"
-                              render={({ field }) => {
-                                return (
-                                  <FormItem
-                                    key={student.id}
-                                    className="flex flex-row items-start space-x-3 space-y-0"
-                                  >
-                                    <FormControl>
-                                      <Checkbox
-                                        disabled={isPending}
-                                        checked={field.value?.includes(
-                                          student.id,
-                                        )}
-                                        onCheckedChange={(checked: any) => {
-                                          return checked
-                                            ? field.onChange([
-                                                ...field.value,
-                                                student.id,
-                                              ])
-                                            : field.onChange(
-                                                Array.isArray(field.value)
-                                                  ? field.value.filter(
-                                                      (value: any) =>
-                                                        value !== student.id,
-                                                    )
-                                                  : [],
-                                              );
-                                        }}
-                                      />
-                                    </FormControl>
-                                    <FormLabel className="text-sm font-normal">
-                                      {student.student_name}
-                                    </FormLabel>
-                                  </FormItem>
-                                );
-                              }}
+                  <>
+                    <FormField
+                      control={form.control}
+                      name="hoursCompleted"
+                      render={({ field }) => (
+                        <FormItem className="mb-6">
+                          <FormLabel>Hours Completed</FormLabel>
+                          <FormControl>
+                            <Input
+                              type="number"
+                              min="1"
+                              step="0.5"
+                              placeholder="Enter number of hours"
+                              disabled={isPending}
+                              {...field}
+                              onChange={(e) =>
+                                field.onChange(parseFloat(e.target.value))
+                              }
                             />
-                          ))}
-                        </div>
-                        <FormDescription>
-                          Select the student(s) you have just tutored
-                        </FormDescription>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                          </FormControl>
+                          <FormDescription>
+                            How many hours did the student(s) complete in this
+                            lesson?
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="Students"
+                      render={() => (
+                        <FormItem>
+                          <FormLabel>Student(s)</FormLabel>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            {students.map((student: any) => (
+                              <FormField
+                                key={student.id}
+                                control={form.control}
+                                name="Students"
+                                render={({ field }) => {
+                                  return (
+                                    <FormItem
+                                      key={student.id}
+                                      className="flex flex-row items-start space-x-3 space-y-0"
+                                    >
+                                      <FormControl>
+                                        <Checkbox
+                                          disabled={isPending}
+                                          checked={field.value?.includes(
+                                            student.id,
+                                          )}
+                                          onCheckedChange={(checked: any) => {
+                                            return checked
+                                              ? field.onChange([
+                                                  ...field.value,
+                                                  student.id,
+                                                ])
+                                              : field.onChange(
+                                                  Array.isArray(field.value)
+                                                    ? field.value.filter(
+                                                        (value: any) =>
+                                                          value !== student.id,
+                                                      )
+                                                    : [],
+                                                );
+                                          }}
+                                        />
+                                      </FormControl>
+                                      <FormLabel className="text-sm font-normal">
+                                        {student.student_name}
+                                      </FormLabel>
+                                    </FormItem>
+                                  );
+                                }}
+                              />
+                            ))}
+                          </div>
+                          <FormDescription>
+                            Select the student(s) you have just tutored
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </>
                 )}
 
                 <FormError message={error} />

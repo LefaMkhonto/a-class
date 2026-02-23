@@ -4,11 +4,8 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Input } from "@/components/ui/input";
 import * as React from "react";
-import { startTransition, useState } from "react";
 import { signOut } from "@/actions/sign-out";
 import { useRouter } from "next/navigation";
-import AlertDialogue from "@/components/common/AlertDialogue";
-import CustomeAlertDialogFunction from "@/components/custom/CustomAlertDialogFunction";
 
 interface AccountDetailsProps {
   email: string | undefined | null;
@@ -18,12 +15,6 @@ interface AccountDetailsProps {
 
 export default function AccountDetails(props: AccountDetailsProps) {
   const router = useRouter();
-  const [loading, setLoading] = useState(true);
-  const [open, setOpen] = useState(false);
-
-  const title = "Are you sure you want to delete your account";
-  const description =
-    "All books, orders, conversations, conversation data, and account information will be removed from our database.";
 
   return (
     <div className="flex flex-col items-center bg-white mt-6 px-4 sm:px-6 lg:px-8">

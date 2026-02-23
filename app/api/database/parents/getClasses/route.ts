@@ -42,11 +42,17 @@ export async function GET(request: Request) {
               : null;
             let status = "Awaiting payment";
             if (
-              membership.number_of_lessons_booked >
-              membership.number_of_lessons_comp
+              membership.number_of_hours_booked >
+              membership.number_of_hours_completed
             ) {
               status = "In class";
             }
+
+            const specialCase =
+              membership.special_case || cls?.special_case || "";
+            const priceOverride =
+              membership.price_override || cls?.price_override || 0;
+            const pricePerHour = priceOverride > 0 ? priceOverride : 125;
 
             return {
               membership,
@@ -59,6 +65,9 @@ export async function GET(request: Request) {
               student_id: student.id,
               status: status,
               id: membership.id,
+              special_case: specialCase,
+              price_override: priceOverride,
+              price_per_hour: pricePerHour,
             };
           }),
         );

@@ -2,14 +2,13 @@ import { NextResponse } from "next/server";
 import { db } from "@/src/db";
 import { eq, and } from "drizzle-orm";
 import {
-  students,
   subjects,
   classes,
   studentLessonMembership,
   schools,
 } from "@/src/db/schema";
 
-export async function GET(request: Request) {
+export async function GET() {
   try {
     const studentsData = await db.query.students.findMany();
 
@@ -33,12 +32,6 @@ export async function GET(request: Request) {
             const classesForSubject = await db.query.classes.findMany({
               where: eq(classes.subject, subjectId),
             });
-
-            const memberships = await db.query.studentLessonMembership.findMany(
-              {
-                where: eq(studentLessonMembership.student_id, student.id),
-              },
-            );
 
             const isAssigned = await Promise.all(
               classesForSubject.map(async (lesson: any) => {
@@ -67,9 +60,9 @@ export async function GET(request: Request) {
 
             if (filteredAssigned.length > 0 && filteredAssigned[0].membership) {
               if (
-                filteredAssigned[0].membership.number_of_lessons_booked !==
-                  filteredAssigned[0].membership.number_of_lessons_comp &&
-                filteredAssigned[0].membership.number_of_lessons_booked !== 0
+                filteredAssigned[0].membership.number_of_hours_booked !==
+                  filteredAssigned[0].membership.number_of_hours_completed &&
+                filteredAssigned[0].membership.number_of_hours_booked !== 0
               ) {
                 color = "text-green-500";
               } else {

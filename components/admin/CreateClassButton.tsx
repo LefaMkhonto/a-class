@@ -1,17 +1,23 @@
 "use client";
 
 import { Button } from "../ui/button";
-import { Input } from "../ui/input";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
+  FormDescription,
 } from "@/components/ui/form";
-import { Search } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import {
   Command,
@@ -26,21 +32,18 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import AlertDialogue from "@/components/common/AlertDialogue";
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, SubmitHandler } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { Check, ChevronsUpDown } from "lucide-react";
 import { z } from "zod";
-import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
-
+import { createClass } from "@/actions/create-class";
 import CustomAlertDialog from "../custom/CustomAlertDialogue";
 import { FormError } from "../custom/customFormError";
 import { FormSuccess } from "../custom/customFormSuccess";
 
 import { CreateClassSchema } from "@/validation/create-class";
-import { createClass } from "@/actions/create-class";
 
 interface createClassProps {
   ID: string;
@@ -60,6 +63,8 @@ export default function CreateClassButton({ ID }: createClassProps) {
     defaultValues: {
       Grade: "",
       Subject: "",
+      SpecialCase: "",
+      PriceOverride: "",
     },
     resolver: zodResolver(CreateClassSchema),
   });
@@ -82,9 +87,7 @@ export default function CreateClassButton({ ID }: createClassProps) {
       }
     }
     fetchData();
-  }, []);
-
-  const router = useRouter();
+  }, [baseUrl]);
 
   async function onSubmit(values: z.infer<typeof CreateClassSchema>) {
     console.log("submit button clicked");
@@ -218,6 +221,62 @@ export default function CreateClassButton({ ID }: createClassProps) {
                           </PopoverContent>
                         </Popover>
                       </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="SpecialCase"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Special Case (optional)</FormLabel>
+                      <FormControl>
+                        <Select
+                          value={field.value}
+                          onValueChange={field.onChange}
+                          disabled={isPending}
+                        >
+                          <SelectTrigger className="w-full">
+                            <SelectValue placeholder="Normal class" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="">Normal class</SelectItem>
+                            <SelectItem value="in-person">In-person</SelectItem>
+                            <SelectItem value="one-on-one">
+                              One-on-one
+                            </SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </FormControl>
+                      <FormDescription>
+                        Select a special case only if the class requires
+                        matching students.
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="PriceOverride"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Price Override (optional)</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          min={0}
+                          placeholder="Enter price per lesson"
+                          {...field}
+                          disabled={isPending}
+                        />
+                      </FormControl>
+                      <FormDescription>
+                        Required when a special case is selected.
+                      </FormDescription>
                       <FormMessage />
                     </FormItem>
                   )}
