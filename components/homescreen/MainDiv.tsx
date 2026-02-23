@@ -1,11 +1,4 @@
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-
+import Link from "next/link";
 import { Button } from "../ui/button";
 
 export default function MainDiv() {
@@ -22,30 +15,11 @@ export default function MainDiv() {
             Get personalised online tutoring for all grades
           </p>
           <div className="flex justify-self-center">
-            <Dialog>
-              <DialogTrigger asChild>
-                <Button className="rounded-sm bg-white text-black p-4 w-full hover:bg-green-50">
-                  Get a Tutor
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="sm:max-w-[425px]">
-                <DialogHeader>
-                  <DialogTitle>Interested in Lessons?</DialogTitle>
-                </DialogHeader>
-                <p className="text-gray-600 mt-2">
-                  Please email the student&apos;s: School, Grade, Subject they
-                  wish to be tutored in, and their preferred start date to:
-                </p>
-                <p className="mt-2 font-medium text-green-900">
-                  <a
-                    href="mailto:aclasstut@gmail.com"
-                    className=" hover:underline"
-                  >
-                    aclasstut@gmail.com
-                  </a>
-                </p>
-              </DialogContent>
-            </Dialog>
+            <Link href="/get-tutor">
+              <Button className="rounded-sm bg-white text-black p-4 w-full hover:bg-green-50">
+                Get a Tutor
+              </Button>
+            </Link>
           </div>
         </div>
       </div>
