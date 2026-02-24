@@ -22,7 +22,6 @@ import { FormError } from "../custom/customFormError";
 import { FormSuccess } from "../custom/customFormSuccess";
 import { confirmLesson } from "@/actions/confirm-lesson";
 
-
 interface confirmLessonProps {
   classID: string;
 }
@@ -51,7 +50,7 @@ export default function ConfirmLesson({ classID }: confirmLessonProps) {
     async function fetchData() {
       try {
         const classRes = await fetch(
-          `${baseUrl}/api/database/tutors/getStudents?class_id=${classID}`,
+          `/api/database/tutors/getStudents?class_id=${classID}`,
         );
         const classData = await classRes.json();
 
@@ -68,7 +67,6 @@ export default function ConfirmLesson({ classID }: confirmLessonProps) {
     }
     fetchData();
   }, [baseUrl, classID]);
-
 
   async function onSubmit(values: z.infer<typeof confirmLessonSchema>) {
     console.log("submit button clicked");

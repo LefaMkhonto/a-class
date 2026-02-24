@@ -69,7 +69,7 @@ export default function GetTutorForm({ userID }: getTutorProps) {
   useEffect(() => {
     async function fetchSubject() {
       try {
-        const res = await fetch(`${baseUrl}/api/database/subjects/getSubjects`);
+        const res = await fetch(`/api/database/subjects/getSubjects`);
         const data = await res.json();
 
         if (data.success != true) {
@@ -89,7 +89,7 @@ export default function GetTutorForm({ userID }: getTutorProps) {
     async function fetchSchools(search: string) {
       try {
         setSchoolsLoading(true);
-        const url = new URL(`${baseUrl}/api/database/schools/getSchools`);
+        const url = new URL(`/api/database/schools/getSchools`);
         if (search) {
           url.searchParams.set("search", search);
         }

@@ -62,7 +62,7 @@ export default function AddToClass({ ID }: AddToClassProps) {
     async function fetchData() {
       try {
         const classRes = await fetch(
-          `${baseUrl}/api/database/classes/getClasses?student_id=${ID}`,
+          `/api/database/classes/getClasses?student_id=${ID}`,
         );
         const classData = await classRes.json();
 

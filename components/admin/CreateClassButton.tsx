@@ -73,9 +73,7 @@ export default function CreateClassButton({ ID }: createClassProps) {
   useEffect(() => {
     async function fetchData() {
       try {
-        const subjectRes = await fetch(
-          `${baseUrl}/api/database/subjects/getSubjects`,
-        );
+        const subjectRes = await fetch(`/api/database/subjects/getSubjects`);
         const subjectData = await subjectRes.json();
 
         if (subjectData.success !== true) {
