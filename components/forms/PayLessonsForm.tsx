@@ -25,7 +25,7 @@ export default function PayLessonsForm({ userID }: PayLessonsProps) {
     async function fetchClasses() {
       try {
         const res = await fetch(
-          `${baseUrl}/api/database/parents/getClasses?user_id=${userID}`,
+          `/api/database/parents/getClasses?user_id=${userID}`,
         );
         const data = await res.json();
         if (data.success != true) {

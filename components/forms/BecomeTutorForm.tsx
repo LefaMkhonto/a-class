@@ -72,7 +72,7 @@ export default function BecomeTutorForm({ userID }: becomeTutorProps) {
   useEffect(() => {
     async function fetchSubject() {
       try {
-        const res = await fetch(`${baseUrl}/api/database/subjects/getSubjects`);
+        const res = await fetch(`/api/database/subjects/getSubjects`);
         const data = await res.json();
 
         if (data.success != true) {
@@ -86,9 +86,7 @@ export default function BecomeTutorForm({ userID }: becomeTutorProps) {
     }
     async function fetchVarsity() {
       try {
-        const res = await fetch(
-          `${baseUrl}/api/database/varsities/getVarsities`,
-        );
+        const res = await fetch(`/api/database/varsities/getVarsities`);
         const data = await res.json();
 
         if (data.success != true) {
@@ -102,7 +100,7 @@ export default function BecomeTutorForm({ userID }: becomeTutorProps) {
     }
     async function fetchDegree() {
       try {
-        const res = await fetch(`${baseUrl}/api/database/degrees/getDegrees`);
+        const res = await fetch(`/api/database/degrees/getDegrees`);
         const data = await res.json();
 
         if (data.success != true) {

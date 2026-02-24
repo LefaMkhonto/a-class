@@ -1,6 +1,5 @@
 "use client";
 
-
 import {
   Form,
   FormControl,
@@ -50,7 +49,7 @@ export default function RemoveStudentsButton({ classID }: removeStudentProps) {
     async function fetchData() {
       try {
         const classRes = await fetch(
-          `${baseUrl}/api/database/students/getClassStudents?class_id=${classID}`,
+          `/api/database/students/getClassStudents?class_id=${classID}`,
         );
         const classData = await classRes.json();
 

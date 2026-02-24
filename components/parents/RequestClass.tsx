@@ -64,9 +64,7 @@ export default function RequestLessonButton({ ID }: requestLessonProps) {
   useEffect(() => {
     async function fetchData() {
       try {
-        const subjectRes = await fetch(
-          `${baseUrl}/api/database/subjects/getSubjects`,
-        );
+        const subjectRes = await fetch(`/api/database/subjects/getSubjects`);
         const subjectData = await subjectRes.json();
 
         if (subjectData.success !== true) {
@@ -75,7 +73,7 @@ export default function RequestLessonButton({ ID }: requestLessonProps) {
         setSubjects(subjectData.data);
 
         const res = await fetch(
-          `${baseUrl}/api/database/parents/getStudentsByID?user_id=${ID}`,
+          `/api/database/parents/getStudentsByID?user_id=${ID}`,
         ); // getClasses
 
         const data = await res.json();
@@ -91,7 +89,6 @@ export default function RequestLessonButton({ ID }: requestLessonProps) {
     }
     fetchData();
   }, [baseUrl, ID]);
-
 
   async function onSubmit(values: z.infer<typeof RequestLessonSchema>) {
     console.log("submit button clicked");

@@ -50,7 +50,7 @@ export default function SendLink({ classID }: sendLinkProps) {
     async function fetchData() {
       try {
         const classRes = await fetch(
-          `${baseUrl}/api/database/tutors/getStudents?class_id=${classID}`,
+          `/api/database/tutors/getStudents?class_id=${classID}`,
         );
         const classData = await classRes.json();
 
@@ -67,7 +67,6 @@ export default function SendLink({ classID }: sendLinkProps) {
     }
     fetchData();
   }, [baseUrl, classID]);
-
 
   async function onSubmit(values: z.infer<typeof sendLinkSchema>) {
     console.log("submit button clicked");
