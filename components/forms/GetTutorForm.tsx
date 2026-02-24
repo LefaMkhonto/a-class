@@ -89,13 +89,15 @@ export default function GetTutorForm({ userID }: getTutorProps) {
     async function fetchSchools(search: string) {
       try {
         setSchoolsLoading(true);
-        const url = new URL(`/api/database/schools/getSchools`);
+        const params = new URLSearchParams();
         if (search) {
-          url.searchParams.set("search", search);
+          params.set("search", search);
         }
-        url.searchParams.set("limit", "50");
+        params.set("limit", "50");
 
-        const resSchools = await fetch(url.toString());
+        const resSchools = await fetch(
+          `/api/database/schools/getSchools?${params.toString()}`,
+        );
         const dataSchools = await resSchools.json();
 
         if (dataSchools.success != true) {
