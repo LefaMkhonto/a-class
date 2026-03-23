@@ -21,7 +21,7 @@ export async function GET(request: Request) {
 
     const updatedStudents = await Promise.all(
       students_ids?.length
-        ? students_ids?.map(async (student_id: any) => {
+        ? students_ids?.filter((id: any) => id && typeof id === 'string' && id.trim()).map(async (student_id: any) => {
             const membership = await db.query.studentLessonMembership.findFirst(
               {
                 where: and(

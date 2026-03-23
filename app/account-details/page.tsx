@@ -1,12 +1,10 @@
 import { Metadata } from "next";
 import { getCurrentUserEmail } from "@/lib/get-current-user";
-// import { getXataClient } from "@/src/xata";
 import AccountDetails from "@/components/common/AccountDetails";
 import { redirect } from "next/navigation";
-import Navbar from "@/components/common/Navbar";
 import Link from "next/link";
-import Footer from "@/components/common/Footer";
-import { ChevronLeftCircle } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
   title: "Account Details",
@@ -29,33 +27,28 @@ export default async function Page() {
     return redirect("/logout");
   }
   return (
-    <div className="flex flex-col justify-center min-h-screen items-center bg-white">
-      <Navbar session={{}} admin={dbUser?.admin} userId={dbUser?.id} />
-      <div className="flex flex-col justify-center gap-y-5 mt-6 md:mt-12 mb-6 max-w-[700px]">
-        <div className="flex items-center gap-4 max-w-[700px] w-full px-4  justify-between">
-          <Link href={"/"}>
-            <div className="flex-shrink-0">
-              <ChevronLeftCircle
-                className="w-15 h-15"
-                strokeWidth={2}
-                absoluteStrokeWidth={true}
-              />
-            </div>
+    <div className="min-h-screen bg-gradient-to-b from-green-50 to-white">
+      <div className="bg-green-900 text-white py-8 px-4 md:px-8 shadow-md">
+        <div className="max-w-7xl mx-auto">
+          <Link href="/">
+            <Button variant="ghost" className="text-white hover:bg-green-800 hover:text-white mb-4 -ml-2">
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Back to Home
+            </Button>
           </Link>
-          <h1 className="text-3xl font-extrabold flex-grow ">
-            Account Details
-          </h1>
-        </div>
-        <div>
-          <AccountDetails
-            email={dbUser?.email}
-            name={dbUser?.name}
-            surname={dbUser?.surname}
-          />
+          <h1 className="text-3xl md:text-4xl font-bold">Account Details</h1>
+          <p className="text-gray-200 mt-2 text-sm md:text-base">
+            Manage your account information and settings
+          </p>
         </div>
       </div>
-      <div className="flex-grow"></div>
-      <Footer />
+      <div className="max-w-7xl mx-auto px-4 md:px-8 py-8">
+        <AccountDetails
+          email={dbUser?.email}
+          name={dbUser?.name}
+          surname={dbUser?.surname}
+        />
+      </div>
     </div>
   );
 }

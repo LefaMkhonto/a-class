@@ -17,35 +17,35 @@ export default function AccountDetails(props: AccountDetailsProps) {
   const router = useRouter();
 
   return (
-    <div className="flex flex-col items-center bg-white mt-6 px-4 sm:px-6 lg:px-8">
-      <div className="flex flex-col justify-center items-center rounded-xl p-6 mx-auto ring-1 ring-black w-full max-w-[800px]">
-        <div className="flex flex-col w-full mb-4">
-          <h1 className="mb-2">Username</h1>
+    <div className="flex flex-col items-center w-full">
+      <div className="flex flex-col justify-center items-center rounded-lg p-6 md:p-8 bg-white shadow-md border border-gray-200 w-full max-w-3xl">
+        <div className="flex flex-col w-full mb-6">
+          <h2 className="text-lg font-semibold text-gray-900 mb-3">Username</h2>
           <div className="flex items-center gap-4 flex-wrap">
             <Input
               placeholder={props.name + " " + props.surname}
               disabled
-              className="w-full sm:w-auto"
+              className="flex-1 min-w-[200px] bg-gray-50"
             />
             <Button
               asChild
-              className="bg-green-600 hover:bg-green-400 w-full sm:w-auto"
+              className="bg-green-600 hover:bg-green-700 font-semibold"
             >
               <Link href="/account-details/change-username">Change</Link>
             </Button>
           </div>
         </div>
 
-        <div className="flex flex-col w-full mb-4">
-          <h1 className="mb-2">Password</h1>
+        <div className="flex flex-col w-full mb-6">
+          <h2 className="text-lg font-semibold text-gray-900 mb-3">Password</h2>
           <div className="flex items-center gap-4 flex-wrap">
             <Input
               placeholder="********"
-              className="w-full sm:w-auto"
+              className="flex-1 min-w-[200px] bg-gray-50"
               disabled
             />
             <Button
-              className="bg-green-600 hover:bg-green-400 w-full sm:w-auto"
+              className="bg-green-600 hover:bg-green-700 font-semibold"
               onClick={async () => {
                 await signOut({ redirect: false }); // prevent automatic redirect
                 router.push("/reset");
@@ -56,10 +56,10 @@ export default function AccountDetails(props: AccountDetailsProps) {
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-4 mt-6 w-full justify-center">
+        <div className="flex flex-wrap gap-4 mt-2 w-full justify-center">
           <Button
             variant="outline"
-            className="border-red-600 text-red-600 hover:bg-red-100 w-full"
+            className="border-red-600 text-red-600 hover:bg-red-50 hover:text-red-700 w-full font-semibold"
             onClick={() => {
               signOut();
             }}

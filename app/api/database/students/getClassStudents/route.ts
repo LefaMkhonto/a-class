@@ -11,7 +11,7 @@ export async function GET(request: Request) {
     if (!class_id) {
       return NextResponse.json(
         { success: false, error: "Class ID is required" },
-        { status: 400 }
+        { status: 400 },
       );
     }
     const cls = await db.query.classes.findFirst({
@@ -21,14 +21,16 @@ export async function GET(request: Request) {
 
     const updatedStudents = await Promise.all(
       students_ids?.length
-        ? students_ids?.map(async (student_id: any) => {
-            const student = await db.query.students.findFirst({
-              where: eq(students.id, student_id),
-            });
+        ? students_ids
+            ?.filter((id: any) => id && typeof id === "string" && id.trim())
+            .map(async (student_id: any) => {
+              const student = await db.query.students.findFirst({
+                where: eq(students.id, student_id),
+              });
 
-            return { id: student_id, student_name: student?.student_name };
-          })
-        : []
+              return { id: student_id, student_name: student?.student_name };
+            })
+        : [],
     );
 
     // Filter out nulls
@@ -38,7 +40,7 @@ export async function GET(request: Request) {
   } catch (error: any) {
     return NextResponse.json(
       { success: false, error: error.message },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

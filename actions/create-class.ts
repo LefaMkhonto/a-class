@@ -14,8 +14,12 @@ export const createClass = async (values: any) => {
   }
 
   if (validatedFields.success) {
-    const { Grade, Subject, SpecialCase, PriceOverride } = validatedFields.data;
+    const { Grade, Subject, SpecialCase, PriceOverride, TutorHourlyRate } =
+      validatedFields.data;
     const priceOverrideValue = PriceOverride ? Number(PriceOverride) : 0;
+    const tutorHourlyRateValue = TutorHourlyRate
+      ? Number(TutorHourlyRate)
+      : null;
 
     try {
       // Check if class already exists with same grade and subject for this tutor
@@ -65,6 +69,7 @@ export const createClass = async (values: any) => {
             tutor_id: values.ID,
             special_case: SpecialCase || "",
             price_override: priceOverrideValue,
+            tutor_hourly_rate_override: tutorHourlyRateValue,
           })
           .returning();
       } else {

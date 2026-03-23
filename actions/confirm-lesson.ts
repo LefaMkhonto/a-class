@@ -11,7 +11,6 @@ import {
   lessons,
   subjects,
   recievedPay,
-  paymentsMade,
 } from "@/src/db/schema";
 import { eq, and } from "drizzle-orm";
 
@@ -170,21 +169,7 @@ export const confirmLesson = async (values: any) => {
               updated_at: new Date().toISOString(),
             });
 
-            // Create payment record for tutor (paid)
-            if (tutor?.id) {
-              await db.insert(paymentsMade).values({
-                tutor_id: tutor.id,
-                membership_id: membership.id,
-                subject: classInfo.subject,
-                grade: numericGrade,
-                hours_confirmed: hoursCompleted,
-                tutor_rate_used: tutorHourlyRate,
-                total_tutor_payout: totalTutorPayout,
-                amount: totalTutorPayout,
-                created_at: new Date().toISOString(),
-                updated_at: new Date().toISOString(),
-              });
-            }
+            // Note: Payment record for tutor will be created after successful TradeSafe transaction
 
             // Update membership completed hours
             await db

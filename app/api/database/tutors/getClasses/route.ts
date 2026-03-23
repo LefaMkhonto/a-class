@@ -118,37 +118,39 @@ export async function GET(request: Request) {
           );
 
           const student_names = await Promise.all(
-            classItem.student_ids?.map(async (studentId: any) => {
-              const studentTitle = await db.query.students.findFirst({
-                where: eq(students.id, studentId),
-              });
-
-              const membership =
-                await db.query.studentLessonMembership.findFirst({
-                  where: and(
-                    eq(studentLessonMembership.student_id, studentId),
-                    eq(studentLessonMembership.classes_id, classItem.id),
-                  ),
+            classItem.student_ids
+              ?.filter((id: any) => id && id.trim())
+              .map(async (studentId: any) => {
+                const studentTitle = await db.query.students.findFirst({
+                  where: eq(students.id, studentId),
                 });
 
-              let color = "text-red-500"; // Default to red if no memberships found
+                const membership =
+                  await db.query.studentLessonMembership.findFirst({
+                    where: and(
+                      eq(studentLessonMembership.student_id, studentId),
+                      eq(studentLessonMembership.classes_id, classItem.id),
+                    ),
+                  });
 
-              if (membership?.number_of_hours_booked) {
-                if (
-                  membership.number_of_hours_booked > 0 &&
-                  membership.number_of_hours_booked !==
-                    membership.number_of_hours_completed
-                ) {
-                  color = "text-green-500"; // Green if lessons booked and completed match
+                let color = "text-red-500"; // Default to red if no memberships found
+
+                if (membership?.number_of_hours_booked) {
+                  if (
+                    membership.number_of_hours_booked > 0 &&
+                    membership.number_of_hours_booked !==
+                      membership.number_of_hours_completed
+                  ) {
+                    color = "text-green-500"; // Green if lessons booked and completed match
+                  }
                 }
-              }
 
-              return {
-                id: studentTitle?.id,
-                name: " " + studentTitle?.student_name || null,
-                color: color,
-              };
-            }) || [],
+                return {
+                  id: studentTitle?.id,
+                  name: " " + studentTitle?.student_name || null,
+                  color: color,
+                };
+              }) || [],
           );
 
           return {
@@ -161,6 +163,7 @@ export async function GET(request: Request) {
             subjectLable: subjectTitle?.label,
             degreeTitle: degreeTitle ? degreeTitle.label : null,
             updated_last_paid_date,
+            special_case: classItem.special_case,
           };
         }),
       ));

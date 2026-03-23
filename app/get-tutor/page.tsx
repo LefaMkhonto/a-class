@@ -20,6 +20,7 @@ export default async function Home() {
     console.error("Error:", data.error);
   }
   const user = data.data;
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-green-50 to-white">
       <div className="bg-green-900 text-white py-8 px-4 md:px-8 shadow-md">

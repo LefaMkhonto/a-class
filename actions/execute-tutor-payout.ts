@@ -1,7 +1,7 @@
 "use server";
 
 import { db } from "@/src/db";
-import { eq, inArray } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import {
   classes,
   paymentsMade,
@@ -9,17 +9,12 @@ import {
   studentLessonMembership,
 } from "@/src/db/schema";
 import { getTransaction } from "@/src/graphql/queries/get-transaction";
+import { allocationAcceptDelivery } from "@/src/graphql/mutations/allocation-accept-delivery";
+import { allocationStartDelivery } from "@/src/graphql/mutations/allocation-start-delivery";
 import {
   TUTOR_PAYOUT_DESCRIPTION_PREFIX,
   TutorPayoutPayload,
 } from "@/actions/tutor-payout-types";
-
-const COMPLETED_STATUSES = new Set([
-  "COMPLETED",
-  "PAID",
-  "SETTLED",
-  "DELIVERED",
-]);
 
 const parseTutorPayoutPayload = (description: string | null | undefined) => {
   if (
@@ -60,17 +55,13 @@ export const executeTutorPayout = async (transactionId: string | null) => {
           id: string;
           title: string;
           description: string | null;
-          status?: string | null;
+          state?: string | null;
+          allocations: Array<any>;
         };
       };
     } catch (error) {
       console.error("Error getting tutor payout transaction:", error);
       return { error: "Error getting the transaction details" };
-    }
-
-    const status = transactionResult?.transaction?.status || null;
-    if (status && !COMPLETED_STATUSES.has(status)) {
-      return { error: `Transaction is not completed (status: ${status})` };
     }
 
     const payouts = parseTutorPayoutPayload(
@@ -81,23 +72,12 @@ export const executeTutorPayout = async (transactionId: string | null) => {
       return { error: "No payout details found in transaction" };
     }
 
-    const classIds = payouts.map((payout) => payout.classId);
-    const memberships = await db.query.studentLessonMembership.findMany({
-      where: inArray(studentLessonMembership.classes_id, classIds),
-    });
-
-    const membershipIds = memberships.map((membership) => membership.id);
-    if (membershipIds.length === 0) {
-      return { error: "No memberships found for payout classes" };
-    }
-
     const existingPayments = await db.query.paymentsMade.findMany({
-      where: inArray(paymentsMade.membership_id, membershipIds),
+      where: eq(paymentsMade.tradesafe_transaction_token, transactionId),
     });
 
-    const alreadyProcessed = existingPayments.every(
-      (payment) => payment.tradesafe_transaction_token === transactionId,
-    );
+    const alreadyProcessed =
+      existingPayments.length > 0 && existingPayments.length >= payouts.length;
 
     if (alreadyProcessed) {
       return { success: true, alreadyProcessed: true };
@@ -125,34 +105,13 @@ export const executeTutorPayout = async (transactionId: string | null) => {
           continue;
         }
 
-        const classMemberships = memberships.filter(
-          (membership) => membership.classes_id === payout.classId,
+        const alreadyLogged = existingPayments.some(
+          (payment) =>
+            payment.tutor_id === payout.tutorId &&
+            payment.subject === classInfo.subject &&
+            payment.grade === (classInfo.grade || 0) &&
+            payment.amount === payout.amount,
         );
-
-        const classMembershipIds = classMemberships.map(
-          (membership) => membership.id,
-        );
-
-        const paymentsToUpdate = existingPayments.filter((payment) =>
-          classMembershipIds.includes(payment.membership_id || ""),
-        );
-
-        for (const payment of paymentsToUpdate) {
-          if (payment.tradesafe_transaction_token) {
-            continue;
-          }
-
-          await db
-            .update(paymentsMade)
-            .set({
-              tutor_rate_used: payout.tutorHourlyRate,
-              total_tutor_payout:
-                payment.hours_confirmed * payout.tutorHourlyRate,
-              tradesafe_transaction_token: transactionId,
-              updated_at: now.toISOString(),
-            })
-            .where(eq(paymentsMade.id, payment.id));
-        }
 
         await db
           .update(tutors)
@@ -162,6 +121,52 @@ export const executeTutorPayout = async (transactionId: string | null) => {
             updated_at: now.toISOString(),
           })
           .where(eq(tutors.id, payout.tutorId));
+
+        if (!alreadyLogged) {
+          await db.insert(paymentsMade).values({
+            tutor_id: payout.tutorId,
+            membership_id: null,
+            subject: classInfo.subject || undefined,
+            grade: classInfo.grade || 0,
+            hours_confirmed: payout.hoursConfirmed,
+            tutor_rate_used: payout.tutorHourlyRate,
+            total_tutor_payout: payout.amount,
+            amount: payout.amount,
+            tradesafe_transaction_token: transactionId,
+            created_at: now.toISOString(),
+            updated_at: now.toISOString(),
+          });
+        }
+
+        await db
+          .update(classes)
+          .set({
+            hours_completed: 0,
+            updated_at: now.toISOString(),
+          })
+          .where(eq(classes.id, payout.classId));
+
+        // Update student memberships for this class
+        const memberships = await db.query.studentLessonMembership.findMany({
+          where: eq(studentLessonMembership.classes_id, payout.classId),
+        });
+
+        for (const membership of memberships) {
+          const newHoursBooked = Math.max(
+            0,
+            membership.number_of_hours_booked -
+              membership.number_of_hours_completed,
+          );
+
+          await db
+            .update(studentLessonMembership)
+            .set({
+              number_of_hours_booked: newHoursBooked,
+              number_of_hours_completed: 0,
+              updated_at: now.toISOString(),
+            })
+            .where(eq(studentLessonMembership.id, membership.id));
+        }
 
         results.push({ classId: payout.classId, success: true });
       } catch (error: any) {
@@ -178,6 +183,19 @@ export const executeTutorPayout = async (transactionId: string | null) => {
     }
 
     const failed = results.filter((result) => !result.success);
+
+    // Confirm the TradeSafe transaction
+    try {
+      await allocationStartDelivery({
+        id: transactionResult?.transaction?.allocations?.[0]?.id,
+      });
+      await allocationAcceptDelivery({
+        id: transactionResult?.transaction?.allocations?.[0]?.id,
+      });
+    } catch (error) {
+      console.error("Error confirming TradeSafe transaction:", error);
+      return { error: "Transaction failed." };
+    }
 
     return {
       success: failed.length === 0,

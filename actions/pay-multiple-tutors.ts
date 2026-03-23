@@ -1,15 +1,8 @@
 "use server";
 
 import { db } from "@/src/db";
-import { eq, inArray } from "drizzle-orm";
-import {
-  classes,
-  paymentsMade,
-  tutors,
-  profiles,
-  subjects,
-  studentLessonMembership,
-} from "@/src/db/schema";
+import { eq } from "drizzle-orm";
+import { classes, tutors, profiles, subjects } from "@/src/db/schema";
 import { createTutorBatchTransaction } from "@/src/graphql/mutations/create-tutor-batch-transaction";
 import { checkoutLink } from "@/src/graphql/mutations/create-checkout-link";
 import {
@@ -49,23 +42,10 @@ const getTutorPayoutDetails = async (classIds: string[]) => {
       continue;
     }
 
-    const memberships = await db.query.studentLessonMembership.findMany({
-      where: eq(studentLessonMembership.classes_id, classID),
-    });
+    const hoursCompleted = classInfo.hours_completed || 0;
 
-    const membershipIds = memberships.map((membership) => membership.id);
-
-    if (membershipIds.length === 0) {
-      errors.push(`Class ${classID} has no memberships for payout`);
-      continue;
-    }
-
-    const flattenedPayments = await db.query.paymentsMade.findMany({
-      where: inArray(paymentsMade.membership_id, membershipIds),
-    });
-
-    if (!flattenedPayments || flattenedPayments.length === 0) {
-      errors.push(`Class ${classID} has no confirmed hours for payout`);
+    if (hoursCompleted <= 0) {
+      errors.push(`Class ${classID} has no completed hours for payout`);
       continue;
     }
 
@@ -103,24 +83,19 @@ const getTutorPayoutDetails = async (classIds: string[]) => {
         })
       : null;
 
-    let totalHoursConfirmed = 0;
     const tutorHourlyRate =
       classInfo.tutor_hourly_rate_override ||
       tutorInfo.default_hourly_rate ||
       TUTOR_DEFAULT_HOURLY_RATE;
 
-    for (const payment of flattenedPayments) {
-      totalHoursConfirmed += payment.hours_confirmed || 0;
-    }
-
-    const totalPayoutAmount = totalHoursConfirmed * tutorHourlyRate;
+    const totalPayoutAmount = hoursCompleted * tutorHourlyRate;
 
     paymentDetails.push({
       classID,
       tutorName: tutorProfile.name || "Unknown Tutor",
       subject: subjectInfo?.label || classInfo.subject || "Unknown Subject",
       grade: classInfo.grade || 0,
-      hoursConfirmed: totalHoursConfirmed,
+      hoursConfirmed: hoursCompleted,
       tutorHourlyRate,
       totalPayoutAmount,
       tutorId: classInfo.tutor_id,
@@ -215,24 +190,24 @@ export const payTutorCheckout = async (input: {
       },
       ...paymentDetails.map((detail) => ({
         token: detail.tutorToken,
-        role: "SELLER" as const,
-      })),
-      {
-        token: agentToken,
         role: "AGENT" as const,
-        fee: 0,
+        fee: detail.totalPayoutAmount,
         feeType: "FLAT" as const,
-        feeAllocation: "SELLER" as const,
-      },
+        feeAllocation: "BUYER" as const,
+      })),
     ];
 
-    const allocations = paymentDetails.map((detail) => ({
-      title: "Tutor payout",
-      description: `Payout for class ${detail.classID}`,
-      value: detail.totalPayoutAmount,
-      daysToDeliver: 100,
-      daysToInspect: 100,
-    }));
+    const allocations = [
+      {
+        title: "Tutor payouts",
+        description: `Batch payout for ${paymentDetails.length} tutor${
+          paymentDetails.length === 1 ? "" : "s"
+        }`,
+        value: totalValue,
+        daysToDeliver: 100,
+        daysToInspect: 100,
+      },
+    ];
 
     const description = `${TUTOR_PAYOUT_DESCRIPTION_PREFIX}${JSON.stringify({
       type: "TUTOR_PAYOUT",
@@ -244,10 +219,7 @@ export const payTutorCheckout = async (input: {
       transactionResult = (await createTutorBatchTransaction({
         title: "TUTOR_PAYOUT",
         description,
-        value: totalValue,
-        buyerToken: agentToken,
-        agentToken: agentToken,
-        agentFee: 0,
+        feeAllocation: "BUYER",
         parties,
         allocations,
       })) as { transactionCreate: { id: string } };
@@ -299,7 +271,9 @@ export const payManyTutors = async (classIds: string[]) => {
 // Helper function to get payment preview without processing
 export const getPaymentPreview = async (classIds: string[]) => {
   try {
-    const { paymentDetails } = await getTutorPayoutDetails(classIds);
+    const { paymentDetails, errors } = await getTutorPayoutDetails(classIds);
+    console.log("Payment details for preview:", paymentDetails);
+    console.log("Validation errors:", errors);
 
     const previewDetails: PaymentDetail[] = paymentDetails.map((detail) => ({
       classID: detail.classID,
@@ -312,7 +286,11 @@ export const getPaymentPreview = async (classIds: string[]) => {
       tutorId: detail.tutorId,
     }));
 
-    return { success: true, paymentDetails: previewDetails };
+    return {
+      success: previewDetails.length > 0,
+      paymentDetails: previewDetails,
+      errors: errors.length > 0 ? errors : undefined,
+    };
   } catch (error: any) {
     return { error: error.message };
   }

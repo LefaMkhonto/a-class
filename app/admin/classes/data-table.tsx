@@ -117,16 +117,12 @@ export function DataTable<TData, TValue>({
     const selectedRows = table.getFilteredSelectedRowModel().rows;
     const rowData = selectedRows.map((row) => row.original);
 
-    const filteredClassIds = rowData
-      .filter(
-        (c) => ((c as { hours_completed?: number }).hours_completed ?? 0) > 0,
-      )
-      .map((c) => (c as { id: string }).id);
+    const classIds = rowData.map((c) => (c as { id: string }).id);
 
-    if (filteredClassIds.length === 0) {
+    if (classIds.length === 0) {
       toast({
         variant: "destructive",
-        description: "No selected classes have completed hours.",
+        description: "Please select at least one class.",
       });
       return;
     }
@@ -134,8 +130,8 @@ export function DataTable<TData, TValue>({
     setLoading(true);
     setOpen(true);
 
-    // Get payment preview
-    const preview = await getPaymentPreview(filteredClassIds);
+    // Get payment preview - let server validate which classes have payments
+    const preview = await getPaymentPreview(classIds);
 
     if (preview.error) {
       toast({
@@ -143,10 +139,26 @@ export function DataTable<TData, TValue>({
         description: preview.error,
       });
       setOpen(false);
+      setLoading(false);
       return;
     }
 
-    setPaymentDetails(preview.paymentDetails || []);
+    if (!preview.paymentDetails || preview.paymentDetails.length === 0) {
+      const errorMessage =
+        preview.errors && preview.errors.length > 0
+          ? `Unable to process payments:\n${preview.errors.join("\n")}`
+          : "No selected classes have confirmed hours pending payment.";
+
+      toast({
+        variant: "destructive",
+        description: errorMessage,
+      });
+      setOpen(false);
+      setLoading(false);
+      return;
+    }
+
+    setPaymentDetails(preview.paymentDetails);
     setLoading(false);
   }
 
@@ -216,6 +228,17 @@ export function DataTable<TData, TValue>({
             value={(table.getColumn("grade")?.getFilterValue() as string) ?? ""}
             onChange={(event) =>
               table.getColumn("grade")?.setFilterValue(event.target.value)
+            }
+            className="max-w-sm bg-white"
+          />
+          <Input
+            placeholder="Filter by special case..."
+            value={
+              (table.getColumn("special_case")?.getFilterValue() as string) ??
+              ""
+            }
+            onChange={(event) =>
+              table.getColumn("special_case")?.setFilterValue(event.target.value)
             }
             className="max-w-sm bg-white"
           />
@@ -302,9 +325,6 @@ export function DataTable<TData, TValue>({
           <span className="text-xs md:text-sm text-gray-700">
             Booked lessons
           </span>
-        </span>
-        <span className="text-xs md:text-sm text-gray-700">
-          • Rate per lesson: <span className="font-semibold">R150</span>
         </span>
       </div>
 

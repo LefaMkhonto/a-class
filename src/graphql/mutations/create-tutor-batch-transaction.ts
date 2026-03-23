@@ -5,20 +5,17 @@ const mutation = gql`
   mutation transactionCreate(
     $title: String!
     $description: String!
-    $value: Float
-    $buyerToken: String
-    $agentToken: String
-    $agentFee: Float
-    $parties: [TransactionPartyCreateInput!]!
-    $allocations: [TransactionAllocationCreateInput!]!
+    $feeAllocation: FeeAllocation!
+    $parties: [PartyInput!]!
+    $allocations: [CreateAllocationInput!]!
   ) {
     transactionCreate(
       input: {
         title: $title
         description: $description
+        feeAllocation: $feeAllocation
         industry: GENERAL_GOODS_SERVICES
         currency: ZAR
-        feeAllocation: AGENT
         allocations: { create: $allocations }
         parties: { create: $parties }
       }
@@ -48,10 +45,7 @@ export interface TutorBatchAllocationInput {
 export async function createTutorBatchTransaction(input: {
   title: string;
   description: string;
-  value: number | undefined | null;
-  buyerToken: string | null | undefined;
-  agentToken: string;
-  agentFee: number;
+  feeAllocation: "BUYER" | "SELLER" | "AGENT";
   parties: TutorBatchPartyInput[];
   allocations: TutorBatchAllocationInput[];
 }) {
@@ -59,10 +53,7 @@ export async function createTutorBatchTransaction(input: {
   const variables = {
     title: input.title,
     description: input.description,
-    value: input.value,
-    buyerToken: input.buyerToken,
-    agentToken: input.agentToken,
-    agentFee: input.agentFee,
+    feeAllocation: input.feeAllocation,
     parties: input.parties,
     allocations: input.allocations,
   };

@@ -79,12 +79,11 @@ export function DataTable<TData, TValue>({
           />
           <Select
             value={
-              (table.getColumn("classStatus")?.getFilterValue() as string) ??
-              "all"
+              (table.getColumn("status")?.getFilterValue() as string) ?? "all"
             }
             onValueChange={(value) =>
               table
-                .getColumn("classStatus")
+                .getColumn("status")
                 ?.setFilterValue(value === "all" ? "" : value)
             }
           >

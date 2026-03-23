@@ -7,6 +7,7 @@ import { useState, useTransition } from "react";
 import CustomeAlertDialogContent from "../custom/CustomAlertDialogContent";
 import AlertDialogue from "@/components/common/AlertDialogue";
 import { withdrawFunds } from "@/actions/withdraw-funds";
+import { useToast } from "@/hooks/use-toast";
 
 interface FinanceDetailsProps {
   balance: number | null;
@@ -18,6 +19,7 @@ interface FinanceDetailsProps {
 }
 
 export default function FinanceDetails(props: FinanceDetailsProps) {
+  const { toast } = useToast();
   const [, startTransition] = useTransition();
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
@@ -28,7 +30,24 @@ export default function FinanceDetails(props: FinanceDetailsProps) {
     "The funds should reflect in you account in 3-5 working days.",
   );
 
+  // Check if all account details are present
+  const hasAccountDetails =
+    props.accountNumber &&
+    props.bankName &&
+    props.accountType &&
+    props.branchCode;
+
   const handleSubmit = () => {
+    if (!hasAccountDetails) {
+      toast({
+        title: "Bank Account Required",
+        description:
+          "You must add your bank account details before you can withdraw funds.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setOpen(true);
     setLoading(true);
     startTransition(() => {
@@ -58,8 +77,9 @@ export default function FinanceDetails(props: FinanceDetailsProps) {
             <p className="text-sm text-gray-600 -mt-2">Available Balance</p>
             {props.balance != 0 && (
               <Button
-                className="bg-green-600 hover:bg-green-700 w-full sm:w-auto font-semibold"
+                className="bg-green-600 hover:bg-green-700 w-full sm:w-auto font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
                 onClick={handleSubmit}
+                disabled={!hasAccountDetails}
               >
                 Withdraw Funds
               </Button>
@@ -67,10 +87,7 @@ export default function FinanceDetails(props: FinanceDetailsProps) {
           </div>
           <div className="flex items-center gap-4 flex-col justify-center">
             <div className="bg-gray-50 rounded-lg p-6 w-full border border-gray-200 shadow-sm">
-              {props.accountNumber &&
-              props.bankName &&
-              props.accountType &&
-              props.branchCode ? (
+              {hasAccountDetails ? (
                 <div className="space-y-3">
                   <div>
                     <span className="font-semibold text-gray-700">

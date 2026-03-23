@@ -189,9 +189,6 @@ export default function PayLessonsFormInner({
                             Enter the number of lessons per class.
                           </p>
                         </div>
-                        <div className="inline-flex items-center rounded-md border border-green-100 bg-green-50 px-3 py-2 text-sm text-green-800">
-                          Base hourly rate: R{STUDENT_HOURLY_RATE.toFixed(2)}
-                        </div>
                       </div>
 
                       <div className="grid gap-4 md:grid-cols-2">
@@ -214,9 +211,9 @@ export default function PayLessonsFormInner({
                                   </FormLabel>
                                   <div className="mt-1 text-xs text-slate-500">
                                     {getSpecialCaseLabel(cls)
-                                      ? `Special case: ${getSpecialCaseLabel(cls)}`
+                                      ? `${getSpecialCaseLabel(cls)}`
                                       : "Standard class"}
-                                    {` • Price: R${getPricePerHour(cls).toFixed(2)}`}
+                                    {` • Price: R${getPricePerHour(cls).toFixed(2)}/hour`}
                                   </div>
                                   <FormControl>
                                     <Input

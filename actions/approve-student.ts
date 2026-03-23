@@ -2,7 +2,8 @@
 
 import { db } from "@/src/db";
 import { students } from "@/src/db/schema";
-import { inArray } from "drizzle-orm";
+import { inArray, eq } from "drizzle-orm";
+import { ApproveStudentsListSchema } from "@/validation/approve-student";
 
 const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
 
@@ -10,20 +11,34 @@ export const approveStudent = async (values: any) => {
   try {
     // Ensure values is an array
     if (!Array.isArray(values)) {
-      throw new Error("Invalid student_ids provided");
+      throw new Error("Invalid format: expected an array");
     }
 
-    // Update applying to false for all students in the array
-    await db
-      .update(students)
-      .set({
-        applying: false,
-      })
-      .where(inArray(students.id, values))
-      .returning();
+    // Validate input data
+    const validatedData = ApproveStudentsListSchema.safeParse(values);
+    if (!validatedData.success) {
+      throw new Error("Invalid student data provided");
+    }
+
+    const approvalData = validatedData.data;
+    const studentIds = approvalData.map((item) => item.id);
+
+    // Update applying to false and special_case for all students
+    const updatePromises = approvalData.map((item) =>
+      db
+        .update(students)
+        .set({
+          applying: false,
+          special_case: item.special_case || "",
+        })
+        .where(eq(students.id, item.id))
+        .returning(),
+    );
+
+    await Promise.all(updatePromises);
 
     const approvedStudents = await db.query.students.findMany({
-      where: inArray(students.id, values),
+      where: inArray(students.id, studentIds),
     });
 
     await Promise.all(

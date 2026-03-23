@@ -31,11 +31,11 @@ export const classesColumns: ColumnDef<classes>[] = [
     header: "Students",
   },
   {
-    accessorKey: "membership.number_of_lessons_booked",
-    header: "No. of Lessons Booked",
+    accessorKey: "membership.number_of_hours_booked",
+    header: "No. of Hours Booked",
   },
   {
-    accessorKey: "membership.number_of_lessons_comp",
-    header: "No. of Lessons Completed",
+    accessorKey: "membership.number_of_hours_completed",
+    header: "No. of Hours Completed",
   },
 ];

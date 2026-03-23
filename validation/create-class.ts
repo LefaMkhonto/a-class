@@ -2,7 +2,7 @@ import { z } from "zod";
 
 const SpecialCaseSchema = z.union([
   z.literal(""),
-  z.enum(["in-person", "one-on-one"]),
+  z.enum(["in-person", "one-on-one", "normal"]),
 ]);
 
 export const CreateClassSchema = z
@@ -36,6 +36,19 @@ export const CreateClassSchema = z
           return !isNaN(number) && number > 0;
         },
         { message: "Price override must be a positive number." },
+      ),
+    TutorHourlyRate: z
+      .string()
+      .optional()
+      .refine(
+        (value) => {
+          if (!value) {
+            return true;
+          }
+          const number = Number(value);
+          return !isNaN(number) && number > 0;
+        },
+        { message: "Tutor hourly rate must be a positive number." },
       ),
   })
   .refine(

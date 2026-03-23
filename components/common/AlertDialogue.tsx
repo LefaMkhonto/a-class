@@ -1,4 +1,8 @@
-import { AlertDialog, AlertDialogContent } from "@/components/ui/alert-dialog";
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { CustomSkeleton } from "../custom/CustomSkeleton";
 
 type AlertDialogProps = {
@@ -15,7 +19,12 @@ export default function AlertDialogue({
   return (
     <AlertDialog open={open}>
       <AlertDialogContent className="max-w-[600px]">
-        {loading && <CustomSkeleton />}
+        {loading && (
+          <>
+            <AlertDialogTitle className="sr-only">Loading...</AlertDialogTitle>
+            <CustomSkeleton />
+          </>
+        )}
         {!loading && children}
       </AlertDialogContent>
     </AlertDialog>

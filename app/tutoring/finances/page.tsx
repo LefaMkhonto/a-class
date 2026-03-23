@@ -89,7 +89,7 @@ export default async function Page() {
           accountType={clientInfo?.token?.bankAccount?.accountType}
           bankName={clientInfo?.token?.bankAccount?.bankName}
           branchCode={clientInfo?.token?.bankAccount?.branchCode}
-          client_token={user?.tradesafeToken}
+          client_token={user?.tradesafe_token}
         />
       </div>
     </div>

@@ -13,6 +13,7 @@ export type classes = {
   completed_lessons: number;
   student_names: Array<{ id: string; name: string; color: string }>;
   tutor_id: string;
+  special_case?: string;
 };
 
 export const classesColumns: ColumnDef<classes>[] = [
@@ -59,8 +60,27 @@ export const classesColumns: ColumnDef<classes>[] = [
     },
   },
   {
-    accessorKey: "completed_lessons",
-    header: "No. Lessons",
+    accessorKey: "hours_completed",
+    header: "No. Hours",
+  },
+  {
+    accessorKey: "special_case",
+    header: "Special Case",
+    cell: ({ row }) => {
+      const specialCase = row.original.special_case;
+      return (
+        <div className="text-sm">
+          {specialCase || <span className="text-gray-400">Standard</span>}
+        </div>
+      );
+    },
+    filterFn: (row, columnId, filterValue) => {
+      const specialCase = row.original.special_case || "";
+      
+      if (!filterValue) return true;
+      
+      return specialCase.toLowerCase().includes(filterValue.toLowerCase());
+    },
   },
   {
     header: "Has Completed Lessons",

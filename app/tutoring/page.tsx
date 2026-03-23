@@ -169,7 +169,7 @@ export default async function TutoringPage() {
                   Finances
                 </h3>
                 <p className="text-sm text-gray-600 mt-1">
-                  Manage bank details
+                  Manage bank details, and withdraw payments
                 </p>
               </div>
             </div>

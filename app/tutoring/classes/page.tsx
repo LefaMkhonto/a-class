@@ -16,6 +16,7 @@ async function getData(): Promise<classes[]> {
   const userData = await userRes.json();
   if (userData.success != true) {
     console.error("Error:", userData.error);
+    return [];
   }
   const user = userData.data;
   // Middleware handles tutor check, but we keep this for extra safety
@@ -29,8 +30,9 @@ async function getData(): Promise<classes[]> {
 
   if (data.success != true) {
     console.error("Error:", data.error);
+    return [];
   }
-  return data.data.flattenedMemberships;
+  return data.data?.flattenedMemberships || [];
 }
 
 export default async function DemoPage() {

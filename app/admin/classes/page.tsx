@@ -11,14 +11,17 @@ async function getData(): Promise<classes[]> {
 
   // Middleware handles authentication and admin check
 
-  const res = await fetch(`${baseUrl}/api/database/classes/getClasses`);
+  const res = await fetch(`${baseUrl}/api/database/admin/getClasses`, {
+    cache: "no-store",
+  });
 
   const data = await res.json();
 
   if (data.success != true) {
     console.error("Error:", data.error);
+    return [];
   }
-  return data.data;
+  return data.data || [];
 }
 
 export default async function DemoPage() {

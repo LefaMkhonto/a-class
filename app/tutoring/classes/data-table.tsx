@@ -80,6 +80,17 @@ export function DataTable<TData, TValue>({
             className="max-w-sm bg-white"
           />
           <Input
+            placeholder="Filter by special case..."
+            value={
+              (table.getColumn("special_case")?.getFilterValue() as string) ??
+              ""
+            }
+            onChange={(event) =>
+              table.getColumn("special_case")?.setFilterValue(event.target.value)
+            }
+            className="max-w-sm bg-white"
+          />
+          <Input
             placeholder="Filter by student name..."
             value={
               (table.getColumn("students")?.getFilterValue() as string) ?? ""

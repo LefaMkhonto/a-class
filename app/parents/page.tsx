@@ -166,7 +166,7 @@ export default async function ParentsPage() {
                   Lessons
                 </h3>
                 <p className="text-sm text-gray-600 mt-1">
-                  See upcoming and past lessons
+                  See previous lessons
                 </p>
               </div>
             </div>

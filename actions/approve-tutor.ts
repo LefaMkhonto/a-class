@@ -13,7 +13,17 @@ export const approveTutor = async (values: any) => {
       throw new Error("Invalid tutor_ids provided");
     }
 
-    // Update applying to false for all tutors in the array
+    // Get all approved tutors first
+    const approvedTutors = await db.query.tutors.findMany({
+      where: inArray(tutors.id, values),
+    });
+
+    // Extract profile IDs from approved tutors
+    const profileIds = approvedTutors
+      .map((tutor) => tutor.profile_id)
+      .filter(Boolean) as string[];
+
+    // Update applying to false and then update all tutor profiles
     await db
       .update(tutors)
       .set({
@@ -22,21 +32,16 @@ export const approveTutor = async (values: any) => {
       .where(inArray(tutors.id, values))
       .returning();
 
-    await db
-      .update(profiles)
-      .set({
-        tutor: true,
-      })
-      .where(inArray(profiles.id, values))
-      .returning();
-
-    const approvedTutors = await db.query.tutors.findMany({
-      where: inArray(tutors.id, values),
-    });
-
-    const profileIds = approvedTutors
-      .map((tutor) => tutor.profile_id)
-      .filter(Boolean) as string[];
+    // Update all tutor profiles with tutor: true
+    if (profileIds.length > 0) {
+      await db
+        .update(profiles)
+        .set({
+          tutor: true,
+        })
+        .where(inArray(profiles.id, profileIds))
+        .returning();
+    }
 
     if (profileIds.length > 0) {
       const tutorProfiles = await db.query.profiles.findMany({

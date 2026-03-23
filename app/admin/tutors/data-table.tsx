@@ -92,15 +92,15 @@ export function DataTable<TData, TValue>({
     const rowData = selectedRows.map((row) => row.original);
 
     const isApplying = rowData.some(
-      (row) => (row as { status: string }).status === "applying",
+      (row) => (row as { status: string }).status === "Applying",
     );
-    const student_ids = rowData.map((student) => {
-      return (student as { id: string }).id;
+    const tutor_ids = rowData.map((tutor) => {
+      return (tutor as { id: string }).id;
     });
 
     if (isApplying === true) {
       startTransition(async () => {
-        approveTutor(student_ids).then(async (data) => {
+        approveTutor(tutor_ids).then(async (data) => {
           if (data.success === true) {
             toast({
               description: "Accepted tutoring application",
@@ -114,7 +114,7 @@ export function DataTable<TData, TValue>({
     } else {
       toast({
         variant: "destructive",
-        description: "You cannot approve students you have already approved",
+        description: "You cannot approve tutors you have already approved",
       });
     }
   }

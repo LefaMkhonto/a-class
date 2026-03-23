@@ -30,10 +30,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import React, { useEffect, useTransition } from "react";
+import React, { useEffect, useTransition, useState } from "react";
 import AddToClass from "@/components/admin/AddToClassButton";
+import ApproveStudentDialog from "@/components/admin/ApproveStudentDialog";
 import { useToast } from "@/hooks/use-toast";
-import { approveStudent } from "@/actions/approve-student";
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -44,7 +44,7 @@ export function DataTable<TData, TValue>({
   columns,
   data,
 }: DataTableProps<TData, TValue>) {
-  const [isPending, startTransition] = useTransition();
+  const [isPending] = useTransition();
   const [rowSelection, setRowSelection] = React.useState({});
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
     [],
@@ -53,6 +53,8 @@ export function DataTable<TData, TValue>({
     React.useState<VisibilityState>({
       legendStatus: false,
     });
+  const [approveDialogOpen, setApproveDialogOpen] = useState(false);
+  const [studentsToApprove, setStudentsToApprove] = useState<any[]>([]);
 
   const table = useReactTable({
     data,
@@ -95,23 +97,10 @@ export function DataTable<TData, TValue>({
     const isApplying = rowData.some(
       (row) => (row as { status: string }).status === "applying",
     );
-    const student_ids = rowData.map((student) => {
-      return (student as { id: string }).id;
-    });
 
     if (isApplying === true) {
-      startTransition(async () => {
-        approveStudent(student_ids).then(async (data) => {
-          if (data.success === true) {
-            toast({
-              description: "Accepted student application",
-            });
-          } else {
-            toast({ variant: "destructive", description: "Error occured" });
-          }
-        });
-      });
-      setTimeout(() => window.location.reload(), 3000);
+      setStudentsToApprove(rowData);
+      setApproveDialogOpen(true);
     } else {
       toast({
         variant: "destructive",
@@ -202,6 +191,27 @@ export function DataTable<TData, TValue>({
             }
             className="max-w-sm bg-white"
           />
+          <Select
+            value={
+              (table.getColumn("special_case")?.getFilterValue() as string) ??
+              "all"
+            }
+            onValueChange={(value) =>
+              table
+                .getColumn("special_case")
+                ?.setFilterValue(value === "all" ? "" : value)
+            }
+          >
+            <SelectTrigger className="w-[180px] bg-white">
+              <SelectValue placeholder="Filter by lesson type" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Lesson Types</SelectItem>
+              <SelectItem value="normal">Normal</SelectItem>
+              <SelectItem value="in-person">In-person</SelectItem>
+              <SelectItem value="one-on-one">One-on-one</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
         {(table.getFilteredSelectedRowModel().rows.length > 0 ||
           table.getFilteredSelectedRowModel().rows.length === 1) && (
@@ -304,6 +314,12 @@ export function DataTable<TData, TValue>({
         {table.getFilteredSelectedRowModel().rows.length} of{" "}
         {table.getFilteredRowModel().rows.length} row(s) selected.
       </div>
+
+      <ApproveStudentDialog
+        students={studentsToApprove}
+        open={approveDialogOpen}
+        onClose={() => setApproveDialogOpen(false)}
+      />
     </div>
   );
 }

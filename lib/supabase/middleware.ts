@@ -45,11 +45,18 @@ export async function updateSession(request: NextRequest) {
   const tutorRoutes = path.startsWith("/tutoring");
   const parentRoutes =
     path.startsWith("/parents") || path.startsWith("/account-details");
-  const isProtectedRoute = adminRoutes || tutorRoutes || parentRoutes;
+  const applicationTutorRoutes = path.startsWith("/become-tutor");
+  const applicationParentsRoutes = path.startsWith("/get-tutor");
+  const isProtectedRoute =
+    adminRoutes ||
+    tutorRoutes ||
+    parentRoutes ||
+    applicationTutorRoutes ||
+    applicationParentsRoutes;
 
   // Define auth routes (should redirect if already logged in)
   const isAuthRoute =
-    path === "/login" || path === "/sign-up" || path === "/reset";
+    path === "/login" || path === "/sign-up" || path === "/new-password";
 
   if (!user && isProtectedRoute) {
     // Redirect to login if accessing protected route without authentication

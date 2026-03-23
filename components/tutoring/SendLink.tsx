@@ -151,15 +151,18 @@ export default function SendLink({ classID }: sendLinkProps) {
               <div className="w-full mt-4">
                 {/* Loading State */}
                 {fetchingStudents ? (
-                  <div className="space-y-3">
-                    <div className="text-sm text-slate-600 font-medium">
-                      Loading students...
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <div className="h-4 bg-gray-200 rounded animate-pulse w-24"></div>
+                      <div className="h-10 bg-gray-200 rounded animate-pulse"></div>
                     </div>
-                    <div className="w-full bg-slate-200 rounded-full h-2">
-                      <div
-                        className="bg-green-900 h-2 rounded-full animate-pulse"
-                        style={{ width: "100%" }}
-                      />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {[1, 2, 3, 4].map((i) => (
+                        <div key={i} className="flex items-center space-x-3">
+                          <div className="h-4 w-4 bg-gray-200 rounded animate-pulse"></div>
+                          <div className="h-4 bg-gray-200 rounded animate-pulse flex-1"></div>
+                        </div>
+                      ))}
                     </div>
                   </div>
                 ) : !students || students.length === 0 ? (

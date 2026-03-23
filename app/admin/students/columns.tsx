@@ -15,6 +15,19 @@ import { Button } from "@/components/ui/button";
 import { MoreHorizontal } from "lucide-react";
 import { useRouter } from "next/navigation";
 
+function getSpecialCaseBadgeStyle(specialCase: string) {
+  switch (specialCase) {
+    case "in-person":
+      return "bg-purple-100 text-purple-800";
+    case "one-on-one":
+      return "bg-blue-100 text-blue-800";
+    case "normal":
+    case "":
+    default:
+      return "bg-gray-100 text-gray-800";
+  }
+}
+
 // This type is used to define the shape of our data.
 // You can use a Zod schema here if you want.
 export type Students = {
@@ -30,6 +43,7 @@ export type Students = {
   status: "applying" | "enrolled";
   school: string;
   student_name: string;
+  special_case: string;
 };
 
 function ActionsCell({ student }: { student: Students }) {
@@ -138,6 +152,31 @@ export const studentColumns: ColumnDef<Students>[] = [
   {
     accessorKey: "school",
     header: "School",
+  },
+  {
+    accessorKey: "special_case",
+    header: "Lesson Type",
+    cell: ({ row }) => {
+      const specialCase = row.original.special_case || "normal";
+      const displayName =
+        specialCase === "" || specialCase === "normal"
+          ? "Normal"
+          : specialCase.replace("-", " ").charAt(0).toUpperCase() +
+            specialCase.replace("-", " ").slice(1);
+
+      return (
+        <span
+          className={`px-2 py-1 rounded text-xs font-medium ${getSpecialCaseBadgeStyle(specialCase)}`}
+        >
+          {displayName}
+        </span>
+      );
+    },
+    filterFn: (row, columnId, filterValue) => {
+      if (!filterValue) return true;
+      const specialCase = row.original.special_case || "";
+      return specialCase === filterValue;
+    },
   },
   {
     id: "actions",

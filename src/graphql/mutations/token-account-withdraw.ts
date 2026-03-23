@@ -11,6 +11,10 @@ export async function tokenAccountWithdraw(input: {
   id: string | null | undefined;
   value: number | null | undefined;
 }) {
+  if (!input.id || !input.value) {
+    throw new Error("Invalid input: id and value are required");
+  }
+
   const client = await getTradeSafeClient();
   const variables = {
     id: input.id,

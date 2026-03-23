@@ -56,9 +56,9 @@ export default function ChangeUsernameForm(props: ChangeUsernameFormProps) {
     });
   }
   return (
-    <div className="flex flex-col items-center bg-white mt-6 px-4">
+    <div className="flex flex-col items-center w-full">
       <Form {...form}>
-        <div className="flex flex-col rounded-xl p-4 ring-1 ring-black max-w-[500px] ">
+        <div className="flex flex-col rounded-lg p-6 md:p-8 bg-white shadow-md border border-gray-200 max-w-3xl w-full">
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <div className="w-full">
               <FormField
@@ -101,11 +101,11 @@ export default function ChangeUsernameForm(props: ChangeUsernameFormProps) {
             <FormError message={error} />
             <FormSuccess message={success} />
             <Button
-              className="bg-green-600 hover:bg-green-400 w-full"
+              className="bg-green-600 hover:bg-green-700 w-full font-semibold"
               type="submit"
               disabled={isPending}
             >
-              Update name
+              Update Name
             </Button>
           </form>
         </div>

@@ -66,24 +66,11 @@ export const checkout = async (values: any) => {
           continue;
         }
 
-        // Assumption: empty string means a normal class (no special case).
-        const specialCase =
-          membership.special_case || classInfo.special_case || "";
         const priceOverride =
           membership.price_override || classInfo.price_override || 0;
         const pricePerLesson = priceOverride > 0 ? priceOverride : LESSON_PRICE;
 
-        // Special case payments cannot mix with normal classes or other types.
-        if (selectedSpecialCase === null) {
-          selectedSpecialCase = specialCase;
-        } else if (selectedSpecialCase !== specialCase) {
-          return {
-            error:
-              "You cannot mix special case lessons with other lesson types in one payment.",
-          };
-        }
-
-        if (specialCase && pricePerLesson <= 0) {
+        if (pricePerLesson <= 0) {
           return {
             error: "Special case lessons require a valid price override.",
           };
@@ -118,13 +105,6 @@ export const checkout = async (values: any) => {
       return { error: "Please select at least one lesson" };
     }
 
-    if (tutorProfileIds.size > 1) {
-      return {
-        error:
-          "You can only pay lessons for one tutor at a time. Please split your payment.",
-      };
-    }
-
     const buyerProfile = await db.query.profiles.findFirst({
       where: eq(profiles.id, values.userID),
     });
@@ -148,8 +128,6 @@ export const checkout = async (values: any) => {
       Math.round(totalAmount * PAYMENT_METHOD_FEE_PERCENT * 100) / 100;
     const totalPayment = totalAmount + paymentMethodFee + TRANSACTION_FEE;
     const totalWithFees = totalAmount + paymentMethodFee + TRANSACTION_FEE;
-    const agentFee =
-      totalLessons * AGENT_FEE_PER_LESSON + paymentMethodFee + TRANSACTION_FEE;
 
     let transactionResult;
     try {
@@ -166,7 +144,7 @@ export const checkout = async (values: any) => {
         buyerToken: buyerProfile.tradesafe_token,
         sellerToken: process.env.TRADESAFE_AGENT_TOKEN!,
         agentToken: process.env.TRADESAFE_AGENT_TOKEN!,
-        agentFee: agentFee,
+        agentFee: 0,
       })) as { transactionCreate: { id: string } };
     } catch (error) {
       console.error("Error creating transaction:", error);
@@ -189,7 +167,6 @@ export const checkout = async (values: any) => {
       total: totalWithFees,
       transactionFee: TRANSACTION_FEE,
       paymentMethodFee: paymentMethodFee,
-      agentFee: agentFee,
     };
   } catch (error: any) {
     console.error("Error in checkout:", error);

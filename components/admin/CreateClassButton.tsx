@@ -65,6 +65,7 @@ export default function CreateClassButton({ ID }: createClassProps) {
       Subject: "",
       SpecialCase: "",
       PriceOverride: "",
+      TutorHourlyRate: "",
     },
     resolver: zodResolver(CreateClassSchema),
   });
@@ -240,7 +241,7 @@ export default function CreateClassButton({ ID }: createClassProps) {
                             <SelectValue placeholder="Normal class" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="">Normal class</SelectItem>
+                            <SelectItem value="normal">Normal class</SelectItem>
                             <SelectItem value="in-person">In-person</SelectItem>
                             <SelectItem value="one-on-one">
                               One-on-one
@@ -262,18 +263,45 @@ export default function CreateClassButton({ ID }: createClassProps) {
                   name="PriceOverride"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Price Override (optional)</FormLabel>
+                      <FormLabel>
+                        Student Hourly Rate (price per hour parents pay)
+                      </FormLabel>
                       <FormControl>
                         <Input
                           type="number"
                           min={0}
-                          placeholder="Enter price per lesson"
+                          placeholder="Enter student hourly rate"
                           {...field}
                           disabled={isPending}
                         />
                       </FormControl>
                       <FormDescription>
                         Required when a special case is selected.
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="TutorHourlyRate"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>
+                        Tutor Hourly Rate (price per hour tutors receive)
+                      </FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          min={0}
+                          placeholder="Enter tutor hourly rate"
+                          {...field}
+                          disabled={isPending}
+                        />
+                      </FormControl>
+                      <FormDescription>
+                        Leave blank to use the tutor's default rate.
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
